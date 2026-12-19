@@ -184,6 +184,7 @@ add_test(NAME editor_html COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tool
 set_tests_properties(editor_html PROPERTIES SKIP_RETURN_CODE 77)
 find_program(EDITOR_NODE_EXECUTABLE node)
 if(EDITOR_NODE_EXECUTABLE)
+  add_test(NAME web_devices COMMAND ${EDITOR_NODE_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_web_devices.mjs)
   add_executable(editor_vectors tests/editor_vectors.c)
   target_link_libraries(editor_vectors PRIVATE miku_song)
   add_test(NAME editor_js COMMAND ${CMAKE_COMMAND}

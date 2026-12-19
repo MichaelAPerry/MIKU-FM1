@@ -117,9 +117,13 @@ export class Updater {
   // every in/out pair with the same port name that answers the handshake
   async find(filter) {
     const outs = [...this.access.outputs.values()];
-    for (const input of this.access.inputs.values()) {
-      if (input.state === "disconnected") continue;
-      if (!/fm-1|felucca|ota|composite|sinco|usb-midi/i.test(input.name || "")) continue;   // never probe other gear
+    const inputs = [...this.access.inputs.values()].filter(p => p.state !== "disconnected");
+    // A port name is the only pairing key. Never guess between identical devices.
+    const pairs = inputs.filter(i => /fm-1|felucca|ota|composite|sinco|usb-midi/i.test(i.name || "") &&
+      outs.some(o => o.state !== "disconnected" && o.name === i.name));
+    if (pairs.length > 1 || (pairs.length && outs.filter(o => o.state !== "disconnected" && o.name === pairs[0].name).length > 1))
+      throw fail("multiple", "Disconnect other MIDI devices and try again.");
+    for (const input of pairs) {
       const output = outs.find((o) => o.name === input.name && o.state !== "disconnected");
       if (!output) continue;
       try { await input.open(); await output.open(); } catch (_) { continue; }
@@ -178,10 +182,7 @@ export class Updater {
     const [model] = product.split("_");
     if (dev.id.model !== model) { dev.link.close(); throw fail("model", `the device is ${dev.id.text}, the package is for ${product}`); }
     step("start", dev.id.text);
-    dev.link.send(UPGRADE);
-    await sleep(2000);
-    const s1 = await this.serve(dev.link, image, 0xE0000000, 8000, (n) => step("verify", n));
-    dev.link.close();
+    const s1 = await this.transfer(dev.link, image, 0xE0000000, 8000, n => step("verify", n));
     if (!s1.finished) throw fail(s1.lost ? "lost" : "stopped", `the device ${s1.lost ? "was disconnected" : "stopped"} after ${s1.served} requests: nothing was written`);
     step("loader");
     await sleep(3000);
@@ -199,13 +200,18 @@ export class Updater {
     return back.id.text;
   }
 
-  // step 2 with the loader found by find()/waitFor()
-  async write(ota, image, step) {
-    ota.link.send(UPGRADE);
-    await sleep(2000);
-    const s2 = await this.serve(ota.link, image, 0xF0000000, 180000, (n) => step("write", n));
-    ota.link.close();
-    return s2;
+  async transfer(link, image, finish, timeout, progress) {
+    try {
+      if (!link.send(UPGRADE)) throw fail("lost", "Could not start the transfer.");
+      await sleep(2000);
+      return await this.serve(link, image, finish, timeout, progress);
+    } finally {
+      link.close();
+    }
+  }
+
+  write(ota, image, step) {
+    return this.transfer(ota.link, image, 0xF0000000, 180000, n => step("write", n));
   }
 
   // resume: the device is already in update mode (loader) -> true when the write finished
@@ -215,6 +221,7 @@ export class Updater {
     if (!ota) return false;
     const step = onStep || (() => {});
     const result = await this.write(ota, image, step);
+    if (result.lost) throw fail("lost", "The loader disconnected.");
     if (!result.finished) return false;
     if (product) {
       step("reboot");

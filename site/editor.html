@@ -1145,8 +1145,8 @@ if (typeof module === "object") module.exports = EditorMidi;
     for (const [id, ports] of [["midiIn", midi.inputs], ["midiOut", midi.outputs]]) {
       const previous = $(id).value;
       const list = [...ports.values()].filter(p => p.state === "connected");
-      $(id).replaceChildren(...list.map(p => new Option(p.name || p.id, p.id)));
-      $(id).value = (list.find(p => p.id === previous) || list.find(p => /FM.?1/i.test(p.name)) || list[0])?.id || "";
+      $(id).replaceChildren(new Option(tr("Choose a port", "ポートを選択"), ""), ...list.map(p => new Option(p.name || p.id, p.id)));
+      $(id).value = list.some(p => p.id === previous) ? previous : "";
     }
     choosePorts();
   }
@@ -1211,8 +1211,10 @@ if (typeof module === "object") module.exports = EditorMidi;
   async function identify() {
     identified = false;
     deviceBank = null;
-    await input.open();
-    await output.open();
+    const source = input, target = output;
+    await source.open();
+    await target.open();
+    if (source !== input || target !== output) throw Error("MIDI ports changed.");
     const id = await request(cmd.hello, cmd.ident);
     if (id.length < 4 || id[0] !== 1 || id[1] !== 64 || id.at(-1) !== 0) throw Error("Unexpected FM-1 identity.");
     identified = true;
@@ -1225,8 +1227,7 @@ if (typeof module === "object") module.exports = EditorMidi;
     catch { throw Error(tr("MIDI SysEx access was denied. Allow SysEx in the browser and try again.", "MIDI SysEx のアクセスが拒否されました。ブラウザーで許可してください。")); }
     midi.onstatechange = pickPorts;
     pickPorts();
-    if (input && output) await identify();
-    else say("usbStatus", "No MIDI ports found. Connect the FM-1 by USB.", "MIDI ポートが見つかりません。FM-1 を USB で接続してください。");
+    say("usbStatus", "Choose both FM-1 ports, then press Identify.", "FM-1 の入出力を選んで識別してください。");
   });
   $("midiIn").onchange = $("midiOut").onchange = choosePorts;
   $("hello").onclick = () => runUSB(identify);
@@ -1249,7 +1250,14 @@ if (typeof module === "object") module.exports = EditorMidi;
     return records;
   }
   $("readBank").onclick = () => runUSB(async () => {
-    deviceBank = await readDevice();
+    const records = await readDevice();
+    if (bank.some((entry, i) => entry && !same(entry.record, records[i])) &&
+        !confirm(tr("Replace local phrases with the FM-1 bank? Save a file first to keep your edits.",
+                    "本体のバンクでローカルのフレーズを置き換えますか？"))) {
+      say("usbStatus", "Local phrases kept.", "ローカルのフレーズを保持しました。");
+      return;
+    }
+    deviceBank = records;
     bank = deviceBank.map((record, i) => record ? {record, overrides: same(record, bank[i]?.record) ? bank[i].overrides : {}} : null);
     selectSlot(slot);
     autosave();

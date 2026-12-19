@@ -83,6 +83,8 @@ const TEXT = {
     error: "Error: ",
     denied: "MIDI (SysEx) access was not allowed. Allow MIDI in the site settings (address bar) and press Install again.",
     notfound: "FM-1 not found. Check the USB cable (a data cable), close other apps that use MIDI, and press Install again.",
+    multiple: "More than one MIDI port matches. Disconnect other devices and try again.",
+    restored: "Official FM-1 V15 restored.",
     model: "The connected device is not an FM-1.",
     lost: "The USB connection was lost. Replug it and press Install again.",
     noloader: "The FM-1 in update mode was not found. Replug the USB cable and press Install again (it stays in update mode until it is finished).",
@@ -113,6 +115,8 @@ const TEXT = {
     error: "エラー: ",
     denied: "MIDI（SysEx）の使用が許可されませんでした。アドレスバーのサイト設定で MIDI を許可して、もう一度押してください。",
     notfound: "FM-1 が見つかりません。USB ケーブル（データ通信用か）を確かめ、MIDI を使う他のアプリを閉じてから、もう一度押してください。",
+    multiple: "候補が複数あります。他の MIDI 機器を外してから再試行してください。",
+    restored: "公式 FM-1 V15 に戻しました。",
     model: "接続されている機器は FM-1 ではありません。",
     lost: "USB の接続が切れました。挿し直してもう一度押してください。",
     noloader: "書き込みモードの FM-1 が見つかりません。USB を挿し直してもう一度押してください（終わるまで書き込みモードのままです）。",
@@ -138,8 +142,8 @@ const sayK = (k, arg = "") => { lastKey = k; lastArg = arg; $("status").textCont
 const log = (s) => { $("log").textContent += s + "\n"; };
 $("copy").addEventListener("click", () => navigator.clipboard && navigator.clipboard.writeText($("log").textContent));
 const meta = /*META*/;
-let image = null, stock = null, writing = false;
-const lock = (on) => { writing = on; $("go").disabled = on || !image; $("stock-go").disabled = on || !stock; $("stock-file").disabled = on; };
+let image = null, stock = null, writing = false, selection = 0;
+const lock = (on) => { writing = on; $("go").disabled = on || !image; $("stock-go").disabled = on || !stock || !navigator.requestMIDIAccess; $("stock-file").disabled = on; };
 window.addEventListener("beforeunload", (e) => { if (writing) { e.preventDefault(); e.returnValue = t("leave"); } });
 (async () => {
   if (!navigator.requestMIDIAccess) { sayK("nomidi"); return; }
@@ -149,27 +153,33 @@ window.addEventListener("beforeunload", (e) => { if (writing) { e.preventDefault
     const pkg = new Uint8Array(await r.arrayBuffer());
     if (productOf(pkg) !== meta.product) { sayK("badpkg"); return; }
     image = logicalImage(pkg);
-    sayK("ready", `${meta.version} (${meta.product})`);
-    $("go").disabled = false;
-  } catch (e) { sayK("loadfail", e.message); }
+    if (!writing && !selection) sayK("ready", `${meta.version} (${meta.product})`);
+    lock(writing);
+  } catch (e) { if (!writing && !selection) sayK("loadfail", e.message); else log(e.message); }
 })();
-function steps(total) {
+function steps(total, success) {
   return (k, a) => {
     log(`${k} ${a ?? ""}`);
     if (["start", "loader", "reboot"].includes(k)) sayK(k);
     if (k === "verify") { sayK("verify"); if (total) $("bar").value = Math.min(30, a / 3); }
     if (k === "write") { sayK("write"); if (total) $("bar").value = Math.min(99, 30 + 69 * a / total); }
-    if (k === "done") { $("bar").value = 100; sayK("done"); }
+    if (k === "done") { $("bar").value = 100; sayK(success); }
   };
 }
-async function run(img, product) {
+async function run(img, product, success = "done") {
+  $("bar").value = 0;
+  sayK("start");
   let midi;
   try { midi = await navigator.requestMIDIAccess({ sysex: true }); } catch (e) { sayK("denied"); return; }
   try {
     const up = new Updater(midi, log);
-    const step = steps(Math.ceil(img.length / 512));
+    const step = steps(Math.ceil(img.length / 512), success);
     const ota = await up.find((id) => /^ota-/i.test(id.model));
-    if (ota) { ota.link.close(); sayK((await up.resume(img, step, product)) ? "done" : "stopped"); }
+    if (ota) {
+      ota.link.close();
+      if (ota.id.model !== "ota-" + product.split("_")[0]) { sayK("model"); return; }
+      if (!await up.resume(img, step, product)) sayK("stopped");
+    }
     else await up.install(img, product, step);
   } catch (e) {
     if (e && e.code && TEXT[lang][e.code]) sayK(e.code, e.detail || "");
@@ -179,17 +189,22 @@ async function run(img, product) {
 }
 $("go").addEventListener("click", async () => { if (writing || !image) return; lock(true); await run(image, meta.product); lock(false); });
 $("stock-file").addEventListener("change", async () => {
-  const f = $("stock-file").files[0]; stock = null; lock(false);
+  if (writing) return;
+  const pick = ++selection, f = $("stock-file").files[0];
+  stock = null;
+  lock(false);
   if (!f) return;
   try {
     if (f.size !== STOCK_V15_SIZE) throw new Error("FM-1 V15 / FM-1.fwsc");
-    stock = await validateStockPackage(new Uint8Array(await f.arrayBuffer()));
-    sayK("stockValid"); lock(false);
-  } catch (e) { sayK("stockError", e.message); }
+    const verified = await validateStockPackage(new Uint8Array(await f.arrayBuffer()));
+    if (pick !== selection) return;
+    stock = verified;
+    if (!writing) { sayK("stockValid"); lock(false); }
+  } catch (e) { if (pick === selection && !writing) sayK("stockError", e.message); }
 });
 $("stock-go").addEventListener("click", async () => {
   if (!stock || writing || !confirm(t("stockConfirm"))) return;
-  lock(true); await run(stock.image, stock.product); lock(false);
+  lock(true); await run(stock.image, stock.product, "restored"); lock(false);
 });
 </script>
 </body>

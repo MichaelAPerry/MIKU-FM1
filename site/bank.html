@@ -94,7 +94,7 @@
 "use strict";
 (function () {
   var D = window.DX7SYX, $ = function (id) { return document.getElementById(id); };
-  var voices = null, sel = 0, kind = null, midi = null, outId = null, inId = null, timer = null;
+  var voices = null, sel = 0, midi = null, outId = null, inId = null, timer = null;
 
   function say(el, text, cls) { el.className = "msg" + (cls ? " " + cls : ""); el.textContent = text; }
   function sayList(el, head, items, cls) {
@@ -104,7 +104,7 @@
   function render() {
     var vb = $("vb"); vb.textContent = "";
     $("listbox").hidden = !voices;
-    if (!voices) return;
+    if (!voices) { buttons(); return; }
     voices.forEach(function (p, i) {
       var tr = document.createElement("tr"), nm = D.voiceName(p);
       tr.className = "v" + (i === sel ? " sel" : "") + (nm === "INIT VOICE" ? " init" : "");
@@ -133,7 +133,7 @@
   }
   function load(res, label) {
     if (!res.ok) { voices = null; render(); sayList($("fmsg"), label + ": this file cannot be used.", res.errors, "err"); return; }
-    voices = res.voices; sel = 0; kind = res.kind; render();
+    voices = res.voices; sel = 0; render();
     var head = label + ": " + (res.kind === "bulk" ? (res.source === "bin" ? "packed bank, " : "DX7 32-voice dump, checksum OK, ") + voices.length + " valid voices" : (voices.length === 1 ? "single voice, checksum OK" : voices.length + " single voices, checksums OK")) + (res.source === "syx" ? " (MIDI channel " + (res.channel + 1) + ")." : ".");
     sayList($("fmsg"), head, res.notes.concat(res.kind === "bulk" && res.errors.length ? res.errors : []), res.notes.length || res.errors.length ? "warn" : "ok");
   }
@@ -173,25 +173,24 @@
   }
   function fillPorts() {
     var o = $("out"), i = $("inp"), pick = function (sel, ports, keep) {
-      var best = null; sel.textContent = "";
-      ports.forEach(function (p) { var x = document.createElement("option"); x.value = p.id; x.textContent = p.name || p.id; sel.appendChild(x); if (!best && /fm-?1|miku/i.test(p.name || "")) best = p.id; });
-      if (keep && ports.some(function (p) { return p.id === keep; })) best = keep;
-      if (best) sel.value = best;
+      sel.replaceChildren(new Option("Choose a MIDI port", ""));
+      ports.forEach(function (p) { sel.add(new Option(p.name || p.id, p.id)); });
+      sel.value = ports.some(p => p.id === keep) ? keep : "";
       sel.disabled = !ports.length; return sel.value || null;
     };
     var outs = [], ins = [];
-    midi.outputs.forEach(function (p) { outs.push(p); }); midi.inputs.forEach(function (p) { ins.push(p); });
+    midi.outputs.forEach(function (p) { if (p.state === "connected") outs.push(p); }); midi.inputs.forEach(function (p) { if (p.state === "connected") ins.push(p); });
     outId = pick(o, outs, outId); var prev = inId; inId = pick(i, ins, inId);
     listen(prev !== inId);
     say($("cmsg"), outs.length ? "Connected. " + outs.length + " output(s), " + ins.length + " input(s)." : "Connected, but no MIDI port found. Connect the FM-1 by USB.", outs.length ? "ok" : "warn");
     buttons();
   }
-  var rx = null, rxBuf = [];
+  var rxBuf = [];
   function listen(changed) {
     if (!midi) return;
     midi.inputs.forEach(function (p) { p.onmidimessage = p.id === inId ? onMsg : null; });
-    if (changed) rx = null;
-    say($("rmsg"), inId ? "Listening on " + midi.inputs.get(inId).name + ". Waiting for a DX7 dump from the FM-1 (BANK page, BROWSE, GLO)." : "No MIDI input found: connect the FM-1 by USB.", inId ? "ok" : "warn");
+    if (changed) rxBuf = [];
+    say($("rmsg"), inId ? "Listening on " + midi.inputs.get(inId).name + ". Waiting for a DX7 dump from the FM-1 (BANK page, BROWSE, GLO)." : "Choose the FM-1 input to receive a bank.", inId ? "ok" : "warn");
   }
   function onMsg(e) {
     var d = e.data, i;
@@ -205,13 +204,14 @@
     var r = D.parseFile(u8);
     if (!r.ok && !r.errors.length) return;
     if (!r.ok) { sayList($("rmsg"), "Received a DX7 message but it is not usable.", r.errors, "err"); return; }
-    load(r, "received from the FM-1");
+    load(r, "received on the selected MIDI input");
     say($("rmsg"), "Received " + (r.kind === "bulk" ? "a 32-voice bank" : "a single voice") + " (" + u8.length + " bytes). It is in the list in step 1: press Save as .syx there.", "ok");
     $("open").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   function send(bytes, what) {
     var o = midi && outId && midi.outputs.get(outId);
-    if (!o) { say($("smsg"), "No MIDI output chosen.", "err"); return; }
+    clearInterval(timer);
+    if (!o || o.state !== "connected") { say($("smsg"), "No MIDI output chosen.", "err"); return; }
     try { o.send(bytes); } catch (e) { say($("smsg"), "The browser refused to send: " + (e && e.message || e), "err"); return; }
     countdown($("smsg"), "Sent " + what + " (" + bytes.length + " bytes) to " + o.name + ".");
   }

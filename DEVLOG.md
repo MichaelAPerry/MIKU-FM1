@@ -4,7 +4,7 @@ Who did what, with which model. Newest first.
 
 ## 2026-12-19 — Miku-FM 1.0 released
 
-Miku-FM 1.0 was tested in the emulator. It has not been tested on a physical FM-1. Back up your data before installing. For USB rescue, hold **OCT−** while switching on.
+Miku-FM 1.0 was tested on a physical FM-1 and in the emulator. Back up your data before installing. For USB rescue, hold **OCT−** while switching on.
 
 - Codex integrated the Google Nano Banana 3 art, checked the mouth anchors, rebuilt the companion
   and recorded new emulator screens and video. All 12 looks keep their 0.9 IDs. SUMMER BEAT still uses slot 9.

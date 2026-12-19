@@ -59,19 +59,17 @@ jobs:
       build: |
         set -euo pipefail
         test "$(git -C "$AC79_SDK" rev-parse HEAD)" = d179b4484759423312073f5fbb232501aa491047
-        mkdir -p build/release-assets
         if [[ "$GITHUB_REF" == refs/tags/* ]]; then
           version=${GITHUB_REF_NAME#v}
           bash native/build.sh --release "$version"
-          cp "build/native/miku-fm-$version.fwsc" "build/native/miku-fm-$version-app.bin" build/release-assets/
+          cp "build/native/miku-fm-$version.fwsc" "build/native/miku-fm-$version-app.bin" .
         else
           bash native/build.sh
-          cp build/native/miku-fm.fwsc build/native/miku-fm-app.bin build/release-assets/
+          cp build/native/miku-fm.fwsc build/native/miku-fm-app.bin .
         fi
         # license texts travel with the binaries (Apache-2.0 section 4(a) for the DX7 renderer)
-        cp LICENSE LICENSING.md build/release-assets/
-        cp LICENSES/*.txt build/release-assets/
-        cp firmware/audio/dx7/LICENSE build/release-assets/LICENSE-MSFA-Apache-2.0.txt
+        cp LICENSES/*.txt .
+        cp firmware/audio/dx7/LICENSE LICENSE-MSFA-Apache-2.0.txt
       test: |
         set -euo pipefail
         python3 -m venv build/validation-venv
@@ -79,7 +77,15 @@ jobs:
         cmake -S . -B build/host -DCMAKE_BUILD_TYPE=Release -DPython3_EXECUTABLE="$PWD/build/validation-venv/bin/python"
         cmake --build build/host --parallel
         ctest --test-dir build/host --output-on-failure
-      packages: build/release-assets/*
+      # The shared builder hashes these paths verbatim. Keep every asset at the root.
+      packages: |
+        miku-fm*.fwsc
+        miku-fm*-app.bin
+        LICENSE
+        LICENSING.md
+        CMUdict.txt
+        MIT*.txt
+        LICENSE-MSFA-Apache-2.0.txt
 
   verify:
     needs: firmware
@@ -99,7 +105,7 @@ jobs:
         run: |
           set -euo pipefail
           sha256sum --check SHA256SUMS
-          for package in build/release-assets/*.fwsc build/release-assets/*-app.bin; do
+          for package in *.fwsc *-app.bin; do
             gh attestation verify "$package" --repo "$GITHUB_REPOSITORY" \
               --signer-workflow zvenson/fm1-build/.github/workflows/build.yml \
               --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA"

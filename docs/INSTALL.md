@@ -1,6 +1,6 @@
 # Installing Miku-FM
 
-**Miku-FM 1.0 was tested in the emulator. It has not been tested on a physical FM-1.**
+**Miku-FM 1.0 was tested on a physical FM-1 and in the emulator.**
 Back up your data before installing. For USB rescue, hold **OCT−** while switching on.
 
 ## Before you start
@@ -27,8 +27,9 @@ Open https://thefirmwarehub.com, press **Connect FM-1**, find Miku-FM and press 
 ## From a release, with Dinghy's installer
 
 Download `miku-fm-X.Y.fwsc` from the [releases](https://github.com/MichaelAPerry/MIKU-FM1/releases) and compare its
-SHA-256 (`sha256sum miku-fm-X.Y.fwsc`) with the line for it in `SHA256SUMS` (that file names the builder's path, so
-`sha256sum -c` does not find the file; compare the hash itself). Then, with Python 3 and `pip install mido python-rtmidi`:
+SHA-256 (`sha256sum miku-fm-X.Y.fwsc`) with its entry in `SHA256SUMS`. With both files in the same folder,
+run `sha256sum --check --ignore-missing SHA256SUMS` and look for `miku-fm-X.Y.fwsc: OK`.
+Then, with Python 3 and `pip install mido python-rtmidi`:
 
 ```sh
 git clone https://github.com/zvenson/dinghy && cd dinghy

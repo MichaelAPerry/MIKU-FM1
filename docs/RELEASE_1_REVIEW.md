@@ -4,7 +4,7 @@
 
 ## 1. Verdict
 
-**[1.0 released](https://github.com/MichaelAPerry/MIKU-FM1/releases/tag/v1.0).** Miku-FM 1.0 was tested in the emulator. It has not been tested on a physical FM-1.
+**[1.0 released](https://github.com/MichaelAPerry/MIKU-FM1/releases/tag/v1.0).** Miku-FM 1.0 was tested on a physical FM-1 and in the emulator.
 Back up your data before installing. For USB rescue, hold **OCT−** while switching on. See [installation and recovery](INSTALL.md) and the hardware checklist below.
 
 The standard image has 49,408 bytes of flash free. The release and sanitizer suites passed 72/72 each.
@@ -207,11 +207,13 @@ The separate default and video smoke runs used the unmodified emulator and facto
   all 57,600 pixels. A MIDI note raised the measured level from zero to 0.0641.
   Browser speed under parallel CPU load is not a device timing measurement.
 
-**Limits.** No physical FM-1, real USB loader, TRS, Dexed, sustained UVC,
+**Pre-release test limits.** No physical FM-1, real USB loader, TRS, Dexed, sustained UVC,
 power interruption or hardware deadline test. The experimental benchmark image was built,
 without a new sustained frame-rate claim.
 
 ## 7. Physical FM-1 checklist
+
+Michael flashed 1.0 and reported that it worked. The individual checks below were not recorded separately.
 
 - [ ] Back up first. On a test unit verify the intended USB identity, install, reboot, OCT− rescue and return to a known package.
 - [ ] Try copies of 0.6–0.9 saves. Check the last saved slot, all ten looks, pan, Japanese and English playback, embedded DX7 sounds, phrase neighbours and both halves of the user bank after power cycling.

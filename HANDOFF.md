@@ -4,8 +4,10 @@
 
 [1.0](https://github.com/MichaelAPerry/MIKU-FM1/releases/tag/v1.0) · [Notes](docs/RELEASE_1_NOTES.md) · [Review](docs/RELEASE_1_REVIEW.md) · [Recovery](docs/INSTALL.md)
 
-Miku-FM 1.0 was tested in the emulator. It has not been tested on a physical FM-1.
-Back up your data before installing. For USB rescue, hold **OCT−** while switching on. The [physical checks](docs/RELEASE_1_REVIEW.md#7-physical-fm-1-checklist) remain open.
+Miku-FM 1.0 was tested on a physical FM-1 and in the emulator.
+Michael flashed 1.0 and reported that everything worked. Individual checklist results were not recorded.
+The v1.0 release notes now reflect the hardware test. SHA256SUMS uses filenames only. All nine fresh downloads verified against the original hashes. The release workflow stages files at the root so the shared builder keeps those names.
+Back up your data before installing. For USB rescue, hold **OCT−** while switching on. The [physical checks](docs/RELEASE_1_REVIEW.md#7-physical-fm-1-checklist) remain open for individual verification.
 
 - Keep the 0.9 formats, slot order and flash addresses. All twelve new looks keep their IDs.
   SUMMER BEAT is index 8. Preserve its covered outfit and the PCL credit.

@@ -1,6 +1,6 @@
 # Miku-FM 1.0
 
-**Miku-FM 1.0 was tested in the emulator. It has not been tested on a physical FM-1.**
+**Miku-FM 1.0 was tested on a physical FM-1 and in the emulator.**
 Back up your data before installing. For USB rescue, hold **OCT−** while switching on.
 
 - All twelve looks have new portraits and dance poses. SUMMER BEAT keeps its saved position and now has a sun hat, T-shirt, long shorts and trainers.

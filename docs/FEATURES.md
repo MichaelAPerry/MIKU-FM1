@@ -1,6 +1,6 @@
 # Features
 
-Miku-FM 1.0 was tested in the emulator. It has not been tested on a physical FM-1. Status describes evidence gathered across versions.
+Miku-FM 1.0 was tested on a physical FM-1 and in the emulator. Status describes evidence gathered across versions.
 See the [review](RELEASE_1_REVIEW.md) for the precise checks repeated on this build. Physical checks remain open.
 
 Status words: **emulator** = checked in fm1-emu on the real package; **hardware** = checked on a physical FM-1.

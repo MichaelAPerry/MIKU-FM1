@@ -166,6 +166,7 @@ target_link_libraries(playback_edit_tests PRIVATE miku_engine miku_dx7 m)
 add_test(NAME playback_edits COMMAND playback_edit_tests)
 if(NOT MSVC)
  add_test(NAME page_text COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_page_text.py ${CMAKE_SOURCE_DIR} ${CMAKE_C_COMPILER})
+ add_test(NAME sheet_conversion COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check_sheet.py)
 endif()
 # The DX7 bank tool (site/bank.html, site/js/dx7syx.js): the factory .syx is generated from assets/dx7/factory.packed, the page's
 # JS packed <-> VCED conversion is checked against the firmware's C code (needs node for the JS half; skipped without it).

@@ -57,12 +57,13 @@ ORIGINAL_CUTOUTS = (
 )
 
 
-def portraits():
+def portraits(manifest=None):
     """Rebuild source portraits in firmware registry order."""
     ui = HEADER.parent
     registry = (ui / 'wardrobe_sprites.h').read_text().split('WD_OUTFITS[WD_OUTFIT_N] = {', 1)[1]
-    entries = dict((entry['id'], entry) for entry in
-                   json.loads((OUTFITS / 'manifest.json').read_text())['outfits'])
+    if manifest is None:
+        manifest = json.loads((OUTFITS / 'manifest.json').read_text())
+    entries = {entry['id']: entry for entry in manifest['outfits']}
     # The source portraits still have the vowel art used to design the overlay.
     for slug, label in re.findall(
             r'\{ "([^"]+)", "([^"]+)", &\w+, &\w+, \w+, \w+, \w+, [01] \}', registry):
@@ -88,6 +89,8 @@ def locate(slug, frames):
     # The window can contain chin shading. Keep neutral ink only near the
     # vowel center, with the rest position inferred from U for blank faces.
     u_y, u_x = np.where((crops[2] != skin) & (crops[2] != neutral))
+    if not len(u_x):
+        raise ValueError(f"{slug}: cannot locate U mouth in search window")
     cx, cy = round(float(np.median(u_x))), round(float(np.median(u_y)))
     yy, xx = np.indices(neutral.shape)
     ink = ((neutral != skin) & changed & (abs(xx - cx) <= 4) & (abs(yy - cy) <= 2))
@@ -257,9 +260,9 @@ def approval_sheet(portrait_rows, frames, mouth_rgb):
     return sheet
 
 
-def generate():
+def build(manifest=None):
     located = []
-    for slug, label, faces, palette, expression in portraits():
+    for slug, label, faces, palette, expression in portraits(manifest):
         clean, skin, rest, box = locate(slug, faces)
         located.append((slug, label, faces, palette, expression, clean, skin, rest, box))
     original = located[0]
@@ -292,7 +295,6 @@ def generate():
               f'offset ({x-x0:+}, {y-y0:+}), neutral lip pixels {len(erase_x)}')
 
     atlas, stats = wardrobe.atlas_text('MOUTH_ATLAS', frames)
-    sheet = source_sheet(frames, [singer.from565(p) for p in palette])
     size = stats['data_bytes'] + 2*len(palette) + len(anchors) + len(clean_pixels) + len(clean_offsets) + 24
     if w*h > 256 or clean_offsets[-1] > 255:
         raise ValueError('Neutral lip removal table exceeds 8-bit limits')
@@ -326,6 +328,12 @@ def generate():
     header += compact.array('MOUTH_CLEAN_OFFSETS', 'uint8_t', clean_offsets)
     header += compact.array('MOUTH_CLEAN_PIXELS', 'uint8_t', clean_pixels)
     header += '#endif\n'
+    return header, size, stats, frames, palette, rows
+
+
+def generate():
+    header, size, stats, frames, palette, rows = build()
+    sheet = source_sheet(frames, [singer.from565(p) for p in palette])
     save_png(sheet, SOURCE_PNG)
     save_png(approval_sheet(rows, frames, np.array([singer.from565(p) for p in palette], np.uint8)), APPROVAL_PNG)
     HEADER.write_text(header)

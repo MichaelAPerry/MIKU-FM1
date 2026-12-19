@@ -1,24 +1,24 @@
 # Installing Miku-FM
 
-**Miku-FM is an early development build.** It runs on a real FM-1 (installed with the browser installer; songs save
-and load), but few people have tried it yet: install it only if you are ready to use the USB rescue (below).
+**1.0 is under review.** Earlier builds ran on an FM-1. The 1.0 install, recovery and upgrade paths still need
+physical testing. Check the displayed version and read the rescue instructions before installing.
 
 ## Before you start
 
 - Back up what you care about. Miku-FM does not read other firmwares' projects or samples, and saving replaces the
   settings other Felucca-family firmwares keep in the same flash sector (see the README).
-- Use Chrome or Edge for the web installers (Web MIDI).
+- Use Chrome or Edge (Web MIDI). Close other MIDI apps and disconnect other devices, including any in update mode.
 - Leave any "bootloader" option of an installer **off**.
 
 ## In the browser (the site's Install button)
 
 Open https://michaelaperry.github.io/MIKU-FM1/install.html in Chrome or Edge, connect the FM-1 by USB (a data cable,
 directly), press **Install Miku-FM** and allow MIDI when asked. The page checks the package's identity before it starts,
-shows the progress, and checks the identity the FM-1 reports after the restart. If it stops, replug and press Install
-again: an interrupted write resumes. The same page returns the FM-1 to the official V15 (select the unmodified
+shows the progress, and checks the identity the FM-1 reports after the restart. Keep the cable connected while writing. If the installer reports a lost connection, reconnect and retry the same
+package. If the version cannot be verified, check the device identity before retrying. The same page returns the FM-1 to the official V15 (select the unmodified
 `FM-1.fwsc` from M-VAVE; the browser checks its SHA-256). The installer code is Felucca's web installer (`site/js/`,
-GPL-3.0-only), the browser side of the protocol Dinghy's `fm1_install.py` speaks. Until a release is tagged, the page
-carries the development build of main.
+GPL-3.0-only), the browser side of the protocol Dinghy's `fm1_install.py` speaks. On a main update the site uses the latest published package.
+A manual development deployment can carry an explicitly marked development build.
 
 ## With the FM-1 Firmware Hub (once listed)
 

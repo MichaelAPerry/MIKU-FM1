@@ -124,7 +124,7 @@ def render():
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Miku-FM · guide</title>
-<meta name="description" content="The Miku-FM 0.7 user guide: every page, the song generator, lyrics, looks, the song library, the DX7 voices, importing a cartridge and MIDI in.">
+<meta name="description" content="{html.escape(title)}. Every page, the song generator, lyrics, looks, the song library, the DX7 voices, importing a cartridge and MIDI in.">
 <link rel="icon" href="media/favicon-32.png"><link rel="apple-touch-icon" href="media/apple-touch-icon.png">
 <link rel="stylesheet" href="site.css">
 </head>
@@ -134,7 +134,7 @@ def render():
   <nav><a href="./">Home</a><a href="guide.html" class="here">Guide</a><a href="bank.html">DX7 bank tool</a><a href="editor.html">Phrase editor</a><a href="install.html">Install</a></nav>
 </div>
 <header>
-  <p class="label">USER GUIDE · M-VAVE FM-1 · MIKU-FM 0.7</p>
+  <p class="label">M-VAVE FM-1 · {html.escape(title.upper())}</p>
   <h1>Miku<span>-FM</span> guide<i>.</i></h1>
   {"".join(intro) if intro else ""}
   <nav class="card toc" aria-label="Contents">{toc}</nav>

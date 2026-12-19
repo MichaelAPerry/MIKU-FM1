@@ -5,7 +5,7 @@ character, Crypton Future Media's Japanese texts are the ones that count.
 
 ## Code: GPL-3.0-only (and MIT for the old host prototype)
 
-- The firmware and everything built into it is **GPL-3.0-only** ([LICENSE](LICENSE)). It has to be: it is built on
+- The combined firmware code is **GPL-3.0-only** ([LICENSE](LICENSE)). It has to be: it is built on
   [Dinghy](https://github.com/zvenson/dinghy) (GPL-3.0-only), and the site's installer uses Felucca's web installer
   (`site/js/`, GPL-3.0-only, by Leo Kuroshita, Hügelton Instruments).
 - Files marked `SPDX-License-Identifier: MIT` (the original host prototype and some tools) are MIT
@@ -42,8 +42,9 @@ The singer's pictures are fan art of **Hatsune Miku**, a character of Crypton Fu
 - Using part of the character's name in the title of a fan work is allowed by the PCL (article 3(1)(3)); that is why
   the project is called Miku-FM.
 
-**Want something you can sell, or a fully GPL firmware?** Replace the art with your own (not depicting Crypton's
-characters): put new sheets in `assets/singer/` and run `python3 tools/sprite_pack.py`; replace `site/media/`.
+Changing the original sheet alone leaves character art in the outfit sheets, mouth overlay, packed headers,
+companion, evidence and promotional material. Keep the credit with all of these. See [asset notices](assets/NOTICE.md).
+Permission for new AI-assisted pictures is [unresolved](docs/RELEASE_1_REVIEW.md#5-art-plan).
 
 ## Trademarks
 
@@ -93,7 +94,8 @@ change the character art's PCL terms. DX7 is a Yamaha product name; this remains
 `firmware/song/english.c` and `english.h` adapt Jameson Hodge's CHIMERA and
 Shan-Sherif's C port for the M-VAVE FM-1 under MIT. The packed dictionary
 and pronunciation fixtures include Carnegie Mellon University's CMUdict
-data under BSD-2-Clause. The combined firmware is GPL-3.0-only.
+data under BSD-2-Clause. These notices also apply to the offline editor distribution.
+The 1.0 release workflow includes the upstream notices in the release materials. The combined firmware is GPL-3.0-only.
 
 [CHIMERA MIT notice](LICENSES/MIT-CHIMERA.txt) ·
 [Shan-Sherif MIT notice](LICENSES/MIT-Shan-Sherif.txt) ·

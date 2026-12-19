@@ -1,8 +1,8 @@
-# Miku-FM 0.9 guide
+# Miku-FM 1.0 guide (candidate)
 
 Miku-FM is a songwriter for the M-VAVE FM-1 with a singer on its screen. Four tracks (VOCAL, CHORDS, BASS, DRUMS), patterns, an
-arrangement, a mixer, a song generator, lyrics, DX7 voices you can edit and import, and ten song slots. This guide covers what
-version 0.7 does **today**. The same text is on the website's [guide page](https://michaelaperry.github.io/MIKU-FM1/guide.html);
+arrangement, a mixer, a song generator, lyrics, DX7 voices you can edit and import, and ten song slots. This guide covers the unreleased
+1.0 candidate. Check the version on the website's [guide page](https://michaelaperry.github.io/MIKU-FM1/guide.html);
 every control in one table is in [CONTROLS](CONTROLS.md).
 
 ## Getting started
@@ -10,15 +10,15 @@ every control in one table is in [CONTROLS](CONTROLS.md).
 - **Install.** Use the [installer page](https://michaelaperry.github.io/MIKU-FM1/install.html) in Chrome or Edge with a USB data
   cable. To go back, the same page restores the official firmware. If anything goes wrong, hold **OCT-** while switching on: the
   USB rescue, from which a firmware installs again. After two crashes at boot the FM-1 goes there by itself. See [INSTALL](INSTALL.md).
-- **First sound.** At power-on the FM-1 loads the slot you last used. The first time it is slot 1, the folk song SAKURA SAKURA.
+- **First sound.** At power-on the FM-1 loads the slot you last saved. The first time it is slot 1, the folk song SAKURA SAKURA.
   Press **PLAY** and she sings.
-- **Pages.** **HOME** steps through ten pages and back to the first: STAGE, DANCE, SONG, PATTERN, MIXER, GEN, LYRICS, LOOK,
+- **Pages.** **HOME** steps through eleven pages and back to the first: STAGE, DANCE, SONG, PATTERN, MIXER, GEN, LYRICS, PHRASE, LOOK,
   LIBRARY and BANK. The page name is at the top of the screen.
-- **Keys.** The 27 keys play the current track's instrument on every page. On STAGE, DANCE and LIBRARY that is always the voice.
+- **Keys.** The 27 keys play the current track's instrument except while typing on PHRASE. On STAGE, DANCE, LYRICS, PHRASE and LIBRARY that is always the voice.
   **OCT-** and **OCT+** move the keys two octaves either way (not saved).
 - **Tracks.** **FX / SCL / ENV / LFO** pick the current track (VOCAL, CHORDS, BASS, DRUMS) on most pages; the lit button is the
-  track. On STAGE and DANCE they shape the voice instead. On LYRICS, LIBRARY and BANK they do the jobs listed under each page.
-- **Play and stop.** **PLAY** plays the song from the cursor row (on PATTERN and LYRICS: it loops the cursor row). **SEQ** stops.
+  track. On STAGE and DANCE they shape the voice instead. PHRASE stays on VOCAL. On LYRICS, LIBRARY and BANK they do the jobs listed under each page.
+- **Play and stop.** **PLAY** plays the song from the cursor row (on PATTERN and LYRICS: it loops the cursor row). **SEQ** stops except in LIBRARY, where it returns to SONG.
 - **Save.** A tap on **SAVE** (stopped) keeps the song and its look in the current slot. Hold it for the slot menu. See
   [Slots and saving](#slots-and-saving).
 
@@ -124,7 +124,7 @@ settings and locks are not saved.
 LYRICS edits the sung syllables of the vocal pattern in the cursor row, four at a time, without touching the piano roll. Each line
 shows the syllable (or REST or HOLD), its length in steps, its note, and its marks.
 
-- **SELECT** picks the syllable. **ALGORITHM** changes it: REST, HOLD (the previous vowel carried on to a new note) and the morae.
+- **SELECT** picks the syllable. **ALGORITHM** changes it: REST, HOLD (the previous vowel carried on to a new note) the Japanese morae and the English syllables in the song.
   A key sets that syllable's note and sings it.
 - **KNOB 1** is the length (1-16 steps), **KNOB 2** the note by semitones, **KNOB 3** the vocal pattern of the row, **KNOB 4** the
   row, **PRESETS** the tempo.
@@ -168,8 +168,9 @@ talk to the FM-1; any browser can edit, listen and save files.
 
 - Type the words and see their syllables and pronunciation; change a word's pronunciation; write a melody on the piano
   roll (one note per syllable); listen. The preview is Miku's own voice, the firmware's code running in the browser.
-- **Connect** reads the FM-1's 64 phrases and writes changed ones back (stop the song on the FM-1 before writing). It can
-  also send a phrase as a whole song: press **REC** on the FM-1 within 10 seconds to load it, then **SAVE** to keep it.
+- Press **Connect MIDI**, choose the FM-1 input and output, then **Identify FM-1**. Save a local copy before
+  **Read bank** replaces the editor's 64 slots. Stop playback before **Write phrase** or **Write changed phrases**.
+- You can send a phrase as a whole song. To accept it, press **REC** on the FM-1 within 10 seconds to load it, then **SAVE** to keep it.
 - Import a MIDI file or a karaoke (.kar) file: pick a track, and its notes and lyrics become a phrase.
 - Save and load phrases and whole banks as .mikuphr files.
 
@@ -201,16 +202,20 @@ ARP** opens it; **HOME** gets there too.
 
 ## Slots and saving
 
-The FM-1 keeps 10 songs. At power-on it loads the slot you last saved or opened. **SAVE** (tap, stopped) writes the song and its
+The FM-1 keeps 10 songs. At power-on it loads the slot you last saved. **SAVE** (tap, stopped) writes the song and its
 look to the current slot (SAVED, or SAVE FAILED). Saving erases flash, so it only happens while stopped; the sound drops out for a
 moment.
 
 Hold **SAVE** (about a third of a second, or turn SELECT while holding it) for the slot menu: **SELECT** picks the slot, then, still
-holding SAVE, press **FX** to load it, **SCL** for a new empty song or **ENV** for the demo 「おとのはこ」. Release SAVE: if you
-pressed none of those, the song is saved into the slot shown.
+holding SAVE, press **FX** to load it, **SCL** for a new empty song or **ENV** for the demo 「おとのはこ」. Release SAVE to exit without writing.
+To save to a different slot, open LIBRARY, pick the destination and press REC.
 
-A song is 4,508 bytes and CRC-checked: a damaged slot is refused, never half-loaded. Songs carry their own copy of the DX7 voices
-they use, so they play the same whatever is in your user bank.
+Songs carry their DX7 sounds and a CRC. A classic song takes 4,508 bytes, a DX7 song 4,764.
+English takes 4,765 plus 16 bytes per distinct syllable, up to 120. Save and reload to reclaim unused syllables
+after many edits. Reloading clears undo and any copied English steps or lyrics.
+
+Keep power connected until saving finishes. A CRC cannot recover a song lost during an erase.
+If TAIL PLAYING appears, let the sound die away and try again.
 
 ## BANK: the DX7 voices
 
@@ -293,7 +298,7 @@ Dexed too.
 
 A MIDI keyboard on USB or the TRS jack plays the current track exactly like the keys: the singer on STAGE, DANCE and LIBRARY, otherwise
 the selected track (drums use the note modulo 12). On PHRASE each note sings the next syllable of the phrase. The **sustain pedal** (CC 64) holds the notes of the singer, the chords and the bass, classic or DX7.
-The **pitch bend wheel** bends DX7 chords and bass; the classic sounds ignore it. CC 120 and 123 release every held note. MIDI does not write pattern
+Use USB for SysEx transfers. The **pitch bend wheel** bends DX7 chords and bass; the classic sounds ignore it. CC 120 and 123 release every held note. MIDI does not write pattern
 steps, and MIDI clock is ignored.
 
 ## Other firmwares, limits, and when something goes wrong
@@ -304,7 +309,7 @@ Felucca-family firmwares keep: back up before installing (see [INSTALL](INSTALL.
 
 Limits of this version: songs can't be renamed on the device (a new song is NEW SONG, a generated one is named after its style and
 seed; user DX7 voices can be renamed); 4/4 only; one bar of 16 steps per pattern; pan is a device setting, not part of the song file; looks are per slot, not in exported
-songs. USB video output is not in 0.8. MIDI clock sync and WAV export from the device are not there yet (see [ROADMAP](ROADMAP.md)).
+songs. USB video is experimental and excluded from the standard build. MIDI clock sync and WAV export from the device are not there yet (see [ROADMAP](ROADMAP.md)).
 
 If the firmware misbehaves, hold **OCT-** while switching on for the USB rescue (no sound, only the updater).
 

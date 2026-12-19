@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(miku_fm VERSION 0.5 LANGUAGES C)
+project(miku_fm VERSION 1.0 LANGUAGES C)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 add_library(miku_core STATIC firmware/sequencer/sequencer.c firmware/audio/vocal/vocal.c firmware/audio/fvoice/fvoice.c firmware/audio/band/band.c firmware/platform/fm1_runtime.c firmware/ui/stage.c shared/song_io.c)

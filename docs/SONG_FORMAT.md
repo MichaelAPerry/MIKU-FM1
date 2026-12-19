@@ -1,34 +1,42 @@
 # Song model and the MKS2 file format
 
+## English extension (MKS2 v6)
+
+0.9 and the 1.0 candidate use the same layouts. The saved format depends on the song.
+English songs include the complete v5 body, even for classic sounds. Before the trailing CRC,
+byte 4760 counts the syllables, followed by 16 bytes each (three onset phonemes, vowel, four
+coda phonemes, eight display bytes). Total length is 4765 + 16 × count, at most 6685 bytes.
+VOCAL mora values 128–247 select these entries by zero-based index plus 128.
+Values 248–255 belong to live playback. Native SAVE compacts unused entries on a copy.
+Phrase banks, user DX7 cartridges and slot looks remain separate from this record.
+
 ## DX7 extension: MKS2 v5
 
-Projects using DX7 on chords/bass use4764-byte v5 records. The v4 prefix is
-unchanged; two128-byte standard packed DX7 snapshots append after the32-byte
-voice block and before the final CRC. Chord/bass preset IDs (v5 only):
+Projects using DX7 on chords/bass without English use 4764-byte v5 records. The v4 prefix is
+unchanged; two 128-byte standard packed DX7 snapshots append after the 32-byte
+voice block and before the final CRC. Chord/bass preset IDs (v5 and v6):
 
 | ID | Meaning |
 |---:|---|
 | 0..7 | classic presets (unchanged) |
 | 64..73 | factory DX7 voice, 64 + bank index (`SG_DX7_FIRST`, 10 original voices, `DX7_BANK_N`) |
 | 74 | `SG_DX7_CUSTOM`: an edited patch |
-| 75 | `SG_DX7_USER`: a voice loaded from a future imported user bank (reserved; accepted and played exactly like CUSTOM) |
+| 75 | `SG_DX7_USER`: a voice loaded from the imported user bank (plays the embedded patch) |
 
 `SG_DX7_LAST` (75) bounds the valid range. Playback always uses the embedded
-snapshot, never a factory-bank lookup. **Pre-release note:** v5 was never released
-(the first factory bank used IDs 64..71 and CUSTOM = 72). A pre-release v5 file
+snapshot, never a factory-bank lookup. **Historical note.** The prototype factory bank used IDs 64..71 and CUSTOM = 72. A pre-release v5 file
 with ID 72 now reads as factory index 8's origin label, but it still plays its
 embedded snapshot, so it sounds as saved. Classic projects still write 4508-byte v4. Readers continue
-to accept v1–v4; old firmware rejects v5. Ten16 KiB slot strides/addresses are
+to accept v1–v4; old firmware rejects v5. Ten 16 KiB slot strides/addresses are
 unchanged. CRC and all active patch fields validate before mutating a song.
 See [DX7 implementation and compatibility](DX7_BANK_HANDOFF.md). The v4 tables
 below describe the unchanged classic prefix.
 
 
 Miku-FM songs are pattern based, like a tracker. The model lives in `firmware/song/song.h`; the file format is
-`firmware/song/song_io.c`. Everything has a fixed capacity (no heap): `sizeof(Song)` is 4494 bytes, an encoded song
-4508 bytes (version 3; one Dinghy slot holds 16384), the undo ring 2594 bytes.
+`firmware/song/song_io.c`. One Dinghy slot holds 16384 bytes. The on-disk layout is independent of C struct padding.
 
-## Current feature-branch format: MKS2 v4
+## Classic format (MKS2 v4)
 
 The encoded size remains **4508 bytes**. Native save slots now number ten,
 with the original eight addresses and 16 KiB strides preserved. See
@@ -77,7 +85,7 @@ the same byte offsets; their high-bits-reserved wording applies to v1–v3 only.
 
 ## MKS2
 
-Little-endian, explicit field packing (no struct dumps). Version 3 (written) is version 1 plus a 32-byte voice block before
+Little-endian, explicit field packing (no struct dumps). Version 3 is version 1 plus a 32-byte voice block before
 the CRC, always 4508 bytes. Version 2 (4492 bytes, the first 16 bytes of the block) and version 1 (4476 bytes, no block)
 are still read; what they lack gets the defaults (version 1's sound). The table below is version 1; version 3 inserts at 4472:
 

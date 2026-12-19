@@ -128,3 +128,9 @@ Who did what, with which model. Newest first.
 - Host CTest passed 66/66, including the reproducible build and Node checks against native C. Also verified the
   Pages assembly and exercised editing, preview and SysEx with mocked browser APIs. The installed headless
   Chromium could not start because its NSS libraries are missing. Physical FM-1 USB and browser playback remain unverified.
+
+## 2026-12-19 — Release 1.0 candidate: review and fixes, models = codex, claude
+
+- Codex reviewed the code, fixed what it confirmed, prepared the 1.0 version, guides and art plan. Claude reviewed the
+  decoders for damaged input and the USB phrase store, and merged both. Findings: [docs/RELEASE_1_REVIEW.md](docs/RELEASE_1_REVIEW.md).
+- Host CTest 72/72. Native 1.0 candidate 512,008 bytes, 69,556 free. Not tested on a physical FM-1. Not released.

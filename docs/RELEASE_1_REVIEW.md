@@ -75,7 +75,16 @@ notes together once the current hardware evidence replaces them.
 - Older scene captures show partial bodies. The current render below does not reproduce that cut. Check transitions on an LCD
   before attributing it to an entrance frame, a partial redraw or an old build.
 
-Damaged or invalid inputs belong to the separate input review. No changes to the song codec or new input probes here.
+### Input review (added after the review above, now merged)
+
+| Severity | Finding and fix | Location | Evidence |
+|---|---|---|---|
+| High | A phrase sent over USB while a note still rang was handled again from inside its own store, because storing polls USB before the message is released. One transfer could erase the sector several times and grow the stack. A message arriving during a panel store could also replace the phrase being stored. Handle one at a time and wait for silence before reading the sector. | `native/phrase_ui.inc` | `native_phrase_store` runs the device code and fails on 0.9 |
+| Low | A v6 song too short to hold its syllable count was read past its end before being rejected. | `firmware/song/song_io.c` | `damaged_input` fails on 0.9 under AddressSanitizer |
+
+`damaged_input` feeds cut, altered and random songs, phrases, DX7 dumps and USB messages to every decoder under the
+address and undefined-behaviour sanitizers, then saves, reloads and plays what they accept. No other fault was found.
+The merged candidate passes 72 of 72 host tests. Its image is 512,008 bytes (69,556 free), static RAM 66,416, pool 284,652.
 
 ## 4. Suggested improvements
 

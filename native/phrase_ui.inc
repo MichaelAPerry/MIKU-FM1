@@ -17,13 +17,12 @@ static void ph_load(uint32_t i){
     mk(0x1Fu);
 }
 static int ph_store(uint32_t i,const Phrase *p){   /* read-modify-write the phrase's sector; only while stopped (an erase mutes ~50 ms) */
-    uint32_t sec=PHRASES_AT+(i/4u)*0x1000u,took,t=fm1_ms;
+    uint32_t sec=PHRASES_AT+(i/4u)*0x1000u,took;
     if(playing||i>=PH_N)return -1;
     _Static_assert(sizeof enc>=0x1000u,"phrase store borrows the song I/O buffer for one sector");
     if(st_read(sec,enc,0x1000u))return -2;
     if(ph_encode(p,enc+(i%4u)*PH_REC))return -3;
-    en_post(&en,EN_HUSH,0,0,0);
-    while(en.act&&fm1_ms-t<800u)platform_poll();
+    if(!silence())return -6;
     if(fl_erase4k(sec,&took))return -4;
     return fl_write(sec,enc,0x1000u)?-5:0;
 }

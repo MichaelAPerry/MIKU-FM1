@@ -483,14 +483,21 @@ static uint32_t slot_name(uint32_t s,char *nm){            /* 1 = a valid song i
     nm[8]=0;
     return 1;
 }
+static uint32_t silence(void){
+    uint32_t t=fm1_ms;
+    if(!en_post(&en,EN_HUSH,0,0,0))return 0;
+    /* An idle activity flag can predate a queued key. Wait for HUSH too. */
+    while((en.qt!=en.qh||en.act) && fm1_ms-t<800u)platform_poll();
+    return en.qt==en.qh&&!en.act;
+}
 static void do_save(uint32_t s){
-    uint32_t ok,n,t=fm1_ms;
+    static Song snapshot;   /* off the stack. Undo and both clipboards still use the live syllable numbers. */
+    uint32_t ok,n;
     if(playing){toast("STOP FIRST",1);return;}
-    en_post(&en,EN_HUSH,0,0,0);                         /* PANIC plus a fast fade and retirement of the DX7 voices: a few ms, not their release tails */
-    while(en.act && fm1_ms-t<800u)platform_poll();      /* erase only when silent (safety net) */
-    if(en.act){toast("TAIL PLAYING - SAVE AGAIN",0);return;}
-    lk();sg_syl_compact(&sg);ulk();                    /* unused English syllables go; a song without English saves as 0.8 did */
-    n=song_encode(&sg,enc,sizeof enc);ok=n && slot_save(s,enc,n)==0;
+    if(!silence()){toast("TAIL PLAYING - SAVE AGAIN",0);return;}
+    snapshot=sg;
+    sg_syl_compact(&snapshot);
+    n=song_encode(&snapshot,enc,sizeof enc);ok=n && slot_save(s,enc,n)==0;
     if(ok){                                             /* the song is on flash from here on: only the look can still fail */
         modified=0;pf.slot=(uint8_t)s;perf_scene_encode(&performance,pf.scene[s]);
         if(settings_save(&pf,sizeof pf)!=0){toast("SONG SAVED - LOOK NOT SAVED",1);return;}
@@ -548,12 +555,6 @@ static void ub_load(void){
     for(h=0;h<2u;h++)if(blob_load(h,ub+h*UB_HALF,UB_HALF))return;
     for(i=0;i<UB_N;i++)if(!dx_patch_valid(ub+i*DXS_VOICE))return;
     ub_ok=1;
-}
-static uint32_t silence(void){                             /* 1 = the audio is quiet and a flash erase may run */
-    uint32_t t=fm1_ms;
-    en_post(&en,EN_HUSH,0,0,0);
-    while(en.act && fm1_ms-t<800u)platform_poll();
-    return !en.act;
 }
 static uint32_t ub_put(uint32_t slot,const uint8_t *v){    /* voice v into user slot (the first one creates the bank from INIT VOICEs); 1 = stored */
     uint8_t old[DXS_VOICE];uint32_t i,had=ub_ok,h;

@@ -51,7 +51,7 @@ The full flash dumps from the two known-ID runs are byte-identical (SHA-256
 Their fresh-boot LCD pixels are also identical. With unknown ID 0xFFFFFF, both
 song/settings sectors remain erased; unsupported flash is not silently enabled.
 See [screenshots and record measurements](evidence/hardware-variants/measurements.json)
-and [side-by-side restored screens](evidence/hardware-variants/both-restored.png).
+and [side-by-side restored screens](archive/pre-1.0-media/hardware-variants/both-restored.png).
 
 Example recorder environment (after compiling the helper in fm1-emu):
 

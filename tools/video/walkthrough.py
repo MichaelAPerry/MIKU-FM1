@@ -46,7 +46,8 @@ CAPTIONS = [
     (9000, 14000, "DANCE", "Full-body dancer, in time with the song."),
     (14000, 22000, "LOOK", "12 outfits, backgrounds, frames and stage effects, per song."),
     (22000, 27300, "DANCE", "The new outfit, on stage."),
-    (27300, 35500, "GEN", "HYPERPOP, FUTURE BASS, JERSEY CLUB, DIGICORE, IDOL POP: a new song with DX7 chords and bass."),
+    (27300, 28500, "SONG", "From the arrangement through PATTERN and MIXER to GEN."),
+    (28500, 35500, "GEN", "HYPERPOP, FUTURE BASS, JERSEY CLUB, DIGICORE, IDOL POP: a new song with DX7 chords and bass."),
     (35500, 38500, "LYRICS", "Write and edit what she sings."),
     (38500, 41000, "LOOK", "Choose her look for each song."),
     (41000, 43500, "LIBRARY", "10 song slots, four Japanese folk songs included."),
@@ -101,6 +102,8 @@ def main():
                     line += " " + w
                 d.text((730, y), line.strip(), font=small, fill=(220, 225, 240))
         d.text((730, 660), "Real firmware in the fm1-emu emulator", font=font(18), fill=(120, 125, 150))
+        d.text((730, 600), "Hatsune Miku fan art · Piapro Character License", font=font(18), fill=(190, 201, 222))
+        d.text((730, 625), "© Crypton Future Media, INC. www.piapro.net", font=font(18), fill=(190, 201, 222))
         canvas.save(frames / f"f{n:05d}.png")
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i", str(frames / "f%05d.png"),
                     "-i", str(run / "audio.wav"), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "26", "-preset", "slow",

@@ -38,8 +38,8 @@ The ten original voices: [auditions](evidence/dx7-candidates/) (same bytes as th
 The links below are historical evidence of the BANK UI and persistence, recorded with the
 superseded eight-voice Dexed-based bank. Their voice names and audio are not the current bank.
 
-- [Native BANK walkthrough, with actual keyboard and full-band audio](evidence/dx7-bank/device-walkthrough.mp4)
-- [Native bank/operator/envelope/bass/stage gallery](evidence/dx7-bank/dx7-device-pages.png)
+- [Native BANK walkthrough, with actual keyboard and full-band audio](archive/pre-1.0-media/dx7-bank/device-walkthrough.mp4)
+- [Native bank/operator/envelope/bass/stage gallery](archive/pre-1.0-media/dx7-bank/dx7-device-pages.png)
 - [Edited OP1 after a fresh emulator reboot](evidence/dx7-bank/restored-operator.png)
 - [Three-row full band: singer + DX7 chords/bass + drums](evidence/dx7-bank/audio/full-band.mp3)
 - [Original bells, same first-row chord part](evidence/dx7-bank/audio/classic-8.mp3)

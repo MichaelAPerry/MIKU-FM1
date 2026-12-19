@@ -14,11 +14,11 @@ The twelve scene pairings are reviewable prototypes, not final genre approval.
 
 ## Review the actual interface
 
-- [Native device UI walkthrough](evidence/device-scenes/device-ui-walkthrough.mp4)
-- [Sakura with backing band and default stage](evidence/device-scenes/sakura-scene.mp4)
+- [Native device UI walkthrough](archive/pre-1.0-media/device-scenes/device-ui-walkthrough.mp4)
+- [Sakura with backing band and default stage](archive/pre-1.0-media/device-scenes/sakura-scene.mp4)
 - [All twelve style scenes](evidence/device-scenes/twelve-style-scenes.png)
-- [Four factory scenes](evidence/device-scenes/four-demo-scenes.png)
-- [Saved custom LOOK after a fresh boot](evidence/device-scenes/saved-look-after-reboot.png)
+- [Four factory scenes](archive/pre-1.0-media/device-scenes/four-demo-scenes.png)
+- [Saved custom LOOK after a fresh boot](archive/pre-1.0-media/device-scenes/saved-look-after-reboot.png)
 
 These are LCD captures from the actual compiled firmware running in fm1-emu.
 They are not a replacement browser synthesizer or interface mockups. Video is

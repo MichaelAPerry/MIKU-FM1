@@ -4,10 +4,10 @@
 
 ## 1. Verdict
 
-**Hold 1.0.** The candidate plays in the emulator and the standard image has 69,468 bytes free.
-The release decision still depends on three things.
+**Hold 1.0.** The candidate plays in the emulator and the standard image has 68,968 bytes free.
+Two release checks remain.
 
-1. Review the separate input changes together with this branch. Repeat the tests and measurements on that exact build.
+1. **Complete.** Both reviews merged in `3240b4f`. Retested the combined candidate and measured the screen fixes in section 6.
 2. Decide whether the proposed art process is acceptable. Replace SUMMER BEAT in place with a fully covered outfit,
    review all uses of the old pixels and check the new sheets on the small screen.
 3. Verify the upgrade from existing saves, the USB installer and rescue, MIDI, and live audio on a physical FM-1.
@@ -16,7 +16,7 @@ The release decision still depends on three things.
 
 ## 2. What changed
 
-Locations refer to the candidate. High means potential memory damage, wrong data, wrong device or stuck sound.
+Line numbers refer to the cited revisions. High means potential memory damage, wrong data, wrong device or stuck sound.
 Medium means a control, transfer or build can give a wrong result. Low means a presentation or maintenance issue.
 
 | Severity | Finding and fix | Location | Commit | Evidence |
@@ -35,6 +35,33 @@ Medium means a control, transfer or build can give a wrong result. Low means a p
 | Medium | Capture scripts landed one page early after PHRASE and the trailer said 0.7 regardless of package. Count the extra HOME, preserve older routes and derive captions from the package. | `tools/capture_bank_library_emu.py:20`, `tools/playback_emu_profile.py:39`, `tools/video/walkthrough.py:60`, `.github/workflows/media.yml:39` | `009b4ec`, `f5d2028` | Counted navigation against the native enum. `walkthrough` checks 0.7, 0.8, 0.9 and 1.0 timelines without making media |
 | Low | Conflicting versions, page counts, save instructions and review entry points. Use the manual heading for the guide, keep compatibility minimums explicit and separate publication from the candidate. | `CMakeLists.txt:2`, `docs/MANUAL.md:1`, `tools/guide_html.py:127`, `site/bank.html:18`, `HANDOFF.md:1` | `50adb1f`, `7ca2712`, `ceecd9c` | `guide_html`, local links, browser checks |
 | Low | There was no single check for a candidate sheet together with the shared lip overlay. Run both real packers in memory. | `tools/check_sheet.py:14`, `tools/mouth_pack.py:263` | `59f0bea` | `sheet_conversion` compares all three committed headers |
+
+### Screen fixes after the merge
+
+1. **Medium · Slot confirmations.** Moving from slot 2 to empty slot 6 left OVERWRITE? REC AGAIN on the screen.
+   Returning to 2 could still confirm the first request. Cancel the slot confirmation when the target changes
+   or the user leaves. Expire messages while SAVE is held. During playback, REC says STOP FIRST before asking
+   about replacement. LIBRARY distinguishes an empty slot from a saved song and labels the factory restore action.
+   `6c8991e`, `native/dinghy.c:662,1440,1512,1644`, `native/library_ui.inc:3–21`. Checked in `native_library`,
+   `page_text` and the emulator.
+2. **Medium · Stale pixels.** BANK messages cleared only 24 rows, leaving parts of the large title underneath.
+   Clear through row 28, inset the bottom help and give the tallest operator bars room below the caption.
+   PATTERN refreshed the roll only on the current row. Clear the last playhead when playback moves off it.
+   `6c8991e`, `native/dinghy.c:1358,1712`, `native/bank_ui.inc:35,61`. Checked both transitions and maximum bars.
+3. **Medium · Syllables and hints.** STAGE and DANCE cut seven-letter spellings after five. The dial also had
+   too little room for its neighbours. Show all seven letters and mark the default vowel (A). PHRASE shows
+   the destination row. TYPE shows the language being edited even when the slot is empty or holds the other language.
+   LOOK and TYPE distinguish playback from stopped editing. BANK says to load a DX7 voice before editing it.
+   `6c8991e`, `native/dinghy.c:1080,1303`, `native/phrase_ui.inc:122,135`, `native/visuals_ui.inc:34`, `native/bank_ui.inc:46`.
+   Checked THROUGH on both screens and ran `page_text` with 2,798 cases including all typing cursor positions.
+4. **Medium · Site.** The navigation overran a 320 px window, the installer squeezed its sprite and the home
+   dancer covered a tablet button. Wrap links and the installer heading, reserve space for the sprite and keep
+   the text readable against the banner. Name SAKURA SAKURA on first boot, label older screenshots, remove
+   the misleading release link label and timing guarantee. The bank tool reported a connection without any ports.
+   Show available ports and distinguish an input-only setup. `d8f1ffa`, `site/index.html:23,56,99`, `site/site.css:21,48,73`,
+   `site/install.html:19,67,99`, `site/editor.html`, `site/bank.html:180`. Checked with `web_devices` and Chromium.
+
+### Earlier cleanup
 
 Removed duplicate flash waits, redundant SAVE state, unused DANCE calculations and browser variables.
 Kept the MIT host prototype and its tests. Its MIK1 files are a separate format from the device's MKS2.
@@ -84,7 +111,7 @@ notes together once the current hardware evidence replaces them.
 
 `damaged_input` feeds cut, altered and random songs, phrases, DX7 dumps and USB messages to every decoder under the
 address and undefined-behaviour sanitizers, then saves, reloads and plays what they accept. No other fault was found.
-The merged candidate passes 72 of 72 host tests. Its image is 512,008 bytes (69,556 free), static RAM 66,416, pool 284,652.
+At merge, 72 of 72 host tests passed. The image was 512,008 bytes (69,556 free), static RAM 66,416, pool 284,652.
 
 ## 4. Suggested improvements
 
@@ -178,8 +205,8 @@ If the mandatory replacement cannot pass, stop for review. For an optional miss 
 
 These are planning caps, not predictions of compression. Measure every result. Current wardrobe accounting is
 278,388 of 340,000 bytes. Five full allowances bring it to 298,868. Even reserving all remaining mouth headroom
-(6,000 minus 861), growth is at most 25,619 bytes under this plan. Estimated remaining flash is 43,849 standard
-and 36,613 in the largest video build before any other changes. The linked image and symbol checks decide.
+(6,000 minus 861), growth is at most 25,619 bytes under this plan. Estimated remaining flash is 43,349 standard
+and 35,857 in the largest video build before any other changes. The linked image and symbol checks decide.
 Skip all other costumes, new mouths, single poses, card, effects, banner, icons and promotional art calls.
 
 ### Prompt sheets
@@ -296,24 +323,26 @@ build setup. The compiler, HAL and resource checks ran as usual.
 
 | Profile, bytes | Image before → after | Flash free before → after | Static RAM before → after | Pool before → after |
 |---|---:|---:|---:|---:|
-| Default | 512,340 → 512,096 | 69,224 → 69,468 | 59,760 → 66,432 | 284,652 → 284,652 |
-| Release 0.9 → candidate 1.0 | 512,340 → 512,096 | 69,224 → 69,468 | 59,760 → 66,432 | 284,652 → 284,652 |
-| Experimental video | 519,344 → 519,332 | 62,220 → 62,232 | 58,112 → 64,784 | 304,152 → 304,152 |
-| Video benchmark | 518,924 → 518,876 | 62,640 → 62,688 | 58,096 → 64,768 | 295,960 → 295,960 |
+| Default | 512,340 → 512,596 | 69,224 → 68,968 | 59,760 → 66,416 | 284,652 → 284,652 |
+| Release 0.9 → candidate 1.0 | 512,340 → 512,596 | 69,224 → 68,968 | 59,760 → 66,416 | 284,652 → 284,652 |
+| Experimental video | 519,344 → 520,088 | 62,220 → 61,476 | 58,112 → 64,784 | 304,152 → 304,152 |
+| Video benchmark | 518,924 → 519,748 | 62,640 → 61,816 | 58,096 → 64,768 | 295,960 → 295,960 |
 
 All pass. Image limit 581,564 bytes, static limit 98,304, pool limit 344,064. Minimum free respectively
 0, 16,384 and 32,768. The closest pool result is video with 39,912 free, 7,144 above reserve.
-Standard static RAM has 31,872 free. The padded 612,223-byte package is not the flash measurement.
-Release identity for the candidate is `FM-1_39010000`.
+Standard static RAM has 31,888 free. The padded 612,223-byte package is not the flash measurement.
+Release identity for the candidate is `FM-1_39010000`. The screen fixes added 588 image bytes to the
+merged build with no change in standard static RAM or pool use. The tested release package has SHA-256
+`fb7dabfd9879ff00b24ee6b004e9458fc775878e95f10176932062e40ec93b53`.
 
 | Check | Result |
 |---|---|
-| Release host build and full CTest | 67/67 before, 70/70 after. New tests are `web_devices`, `walkthrough` and `sheet_conversion`. No skips |
-| AddressSanitizer and UndefinedBehaviorSanitizer | Earlier run 66/67 with a PIE link failure in `live_select`. Applied the same sanitizer and non-PIE compiler flags to nested builds. Final run 70/70 |
+| Release host build and full CTest | 67/67 before, 72/72 after. Added `web_devices`, `walkthrough`, `sheet_conversion`, `damaged_input` and `native_phrase_store`. No skips |
+| AddressSanitizer and UndefinedBehaviorSanitizer | Earlier run 66/67 with a PIE link failure in `live_select`. Applied the same sanitizer and non-PIE compiler flags to nested builds. Final run 72/72 |
 | Native default and video emulator smoke | Each rendered 124,928 audio frames, RMS 2,738 and 36 LCD colours in the sampled frame |
 | Held-key regression | Same 2.4-second runs, key 7 held from 450 to 1,150 ms and SAVE from 750 to 1,400 ms. Final 12,000 interleaved samples measured RMS 2,092 on 0.9 and 0 on 1.0 |
 | Video driver simulation | 150 frames. Pause case one fresh and 149 repeated. First attempt lacked Git metadata in the exported SDK tree. Rerun on the pinned checkout passed |
-| Browser | Local Chromium at 390 and 1,280 px, home, install, guide, bank, editor and companion. No page errors or horizontal overflow. Factory file opened with 32 voices. English compiled to eight syllables and Japanese to six. Preview peak 0.672. MIDI simulated |
+| Browser | Local Chromium at 320, 390, 768 and 1,280 px, home, install, guide, bank, editor and companion. No page errors or horizontal overflow. Factory file opened with 32 voices. English compiled to eight syllables and Japanese to six. Preview peak 0.672. MIDI simulated |
 | Conversion | Three headers identical, 278,388 wardrobe bytes, 861 mouth bytes. Manual seam example above reproduced |
 
 The source review followed native controls through the engine, song, audio, display, USB and storage paths, the
@@ -323,8 +352,40 @@ DX7 halves at 0xF4000 and 0xF5000, settings at 0xFC000. MIKU store magic remains
 Older MKS2 v1–v3 loads, classic v4, DX7 v5, English v6 and 12-byte preference migration keep their existing paths.
 The library and scene tests include slot round trips and legacy migration. This is not a physical 0.6–0.9 upgrade matrix.
 
-**Limits.** A longer candidate capture stopped after the 8,200 ms frame, before the last planned 9,300 ms frame.
-The shorter paired SAVE runs completed. No physical FM-1, real USB loader, TRS, Dexed, sustained UVC,
+### LCD and browser checks
+
+The earlier single capture timed out. Short parallel runs of fm1-emu `9de1ef0` booted the merged .fwsc and
+the rebuilt packages. A local emulator harness preloaded a valid slot and settings at the normal save addresses.
+It used the project encoder, SAKURA at 240 BPM and one LOOK preset per boot. The packages were unchanged.
+The separate default and video smoke runs used the unmodified emulator and factory settings.
+
+- Inspected all eleven 240 × 240 screens in HOME order, stopped and playing, including the two typing languages,
+  current and alternate SAVE slots, LIBRARY confirmations, BANK browse and ten edit pages. Checked the
+  eight STAGE control banks, their 32 knob graphs, language, character and tempo. A separate English fixture
+  selected THROUGH on LYRICS and showed the complete spelling on STAGE and DANCE.
+- Under a BANK message, rows 24–28 inside the border went from eleven colours to a solid background.
+  PATTERN showed 42 yellow playhead pixels on row 1 at 1,120 ms. After playback left that row,
+  none remained at 1,390 or 1,540 ms.
+- In each outfit run, HOME at 190 ms and PLAY at 720 ms. Sampled at 320, 480, 680, 920, 1,120 and 1,320 ms.
+  Compared every opaque sprite pixel at 3× scale against all eight packed poses. All 72 frames matched on
+  each of the merged and final builds. The two builds also matched pixel for pixel across the entire LCD
+  in all 72 samples. No missing feet or blank lower band. The strip under FESTIVAL's shoes
+  is in the source pose. SNOW GLOW still has low facial contrast. These remain art decisions.
+- The two local contact sheets are `build/review/device-pages.png` and `build/review/outfits.png`.
+- Applied all seven section 4 checks. The dial, beat, cursor, slot marks, gauges and stage motion communicate
+  choices or playback. Kept page icons, selection panels and the product preview. Removed the scrolling slogan,
+  decorative numbering, repeated labels and feature card borders. Reviewed copy, version and connection status
+  against actual actions. Checked the English and Japanese installer and editor. Wide tables and the piano roll
+  scroll inside their own regions. The locally served browser emulator booted after a request-interception
+  test failed to load its audio worklet. In three simulated seconds it produced 132,352 audio frames and lit
+  all 57,600 pixels. A MIDI note raised the measured level from zero to 0.0641.
+  Browser speed under parallel CPU load is not a device timing measurement.
+
+Two wrapper processes reported termination. All 22 final capture logs had LCD summaries and all 146 requested
+frames were present. The repeat Release log ended with 72 passes, matching the earlier complete run.
+An interrupted audio check passed on rerun for both default and video builds.
+
+**Limits.** No physical FM-1, real USB loader, TRS, Dexed, sustained UVC,
 power interruption or hardware deadline test. No hosted CI, attestation, full trailer encoding or deployment.
 The experimental benchmark image was built, without a new sustained frame-rate claim.
 

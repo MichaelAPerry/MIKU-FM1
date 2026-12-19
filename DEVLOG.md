@@ -2,6 +2,16 @@
 
 Who did what, with which model. Newest first.
 
+## 2026-12-19 — 1.0 screen review, Codex
+
+- Checked all eleven pages, popups, typing, LIBRARY, SAVE and twelve DANCE outfits stopped and playing
+  at 240 BPM. The merged and rebuilt packages matched across all 72 outfit frames. No art changed.
+- Fixed stale slot confirmations, BANK title pixels, the PATTERN playhead, clipped English syllables and
+  misleading controls. Added slot and display tests. Fixed mobile site layout, startup copy and MIDI status.
+- Release and sanitizer runs passed 72/72 each. All native profiles passed. The standard image grew 588 bytes
+  to 512,596 with 68,968 free. Default, video and browser emulator audio checks passed.
+  See the [review](docs/RELEASE_1_REVIEW.md) for evidence, art decisions and outstanding physical checks.
+
 ## 2026-11-19: merged the web editor, model = claude
 - Reviewed codex's editor (site/editor.html, 1.42 MB single file, 99 KB WASM of the firmware engine, full CMUdict).
   Checked in a real headless Chromium (tools/editor_browser_check.mjs): no console errors; "Hello world, Miku sings for

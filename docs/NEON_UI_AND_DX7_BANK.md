@@ -57,9 +57,9 @@ The visuals reuse the existing clipped canvas and artwork. This was a design
 change rather than spending the newly available flash on redundant bitmaps.
 No UI drawing, USB work or flash writes were moved into the audio ISR.
 
-Review [before/after wardrobe](evidence/neon-console/wardrobe-before-after.png),
-[all native windows](evidence/neon-console/all-pages.png), and
-[actual firmware walkthrough](evidence/neon-console/walkthrough.mp4).
+Review [before/after wardrobe](archive/pre-1.0-media/neon-console/wardrobe-before-after.png),
+[all native windows](archive/pre-1.0-media/neon-console/all-pages.png), and
+[actual firmware walkthrough](archive/pre-1.0-media/neon-console/walkthrough.mp4).
 
 ## Concrete DX7 shortlist (historical, superseded)
 

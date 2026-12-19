@@ -4,8 +4,8 @@ Implementation: `2414571281b179cc4a6133e291cd1e1d025450e2`.
 Branch: feature/miku-nextgen-performance. PR21 remains draft; this UI iteration
 is not completion of the original USB/DSP/genre assignment.
 
-[All device windows](all-device-pages.png) ·
-[Actual firmware walkthrough](all-pages-walkthrough.mp4) ·
+[All device windows](../../archive/pre-1.0-media/device-theme/all-device-pages.png) ·
+[Actual firmware walkthrough](../../archive/pre-1.0-media/device-theme/all-pages-walkthrough.mp4) ·
 [Measured results](measurements.json).
 
 ## Owner direction and implemented scope

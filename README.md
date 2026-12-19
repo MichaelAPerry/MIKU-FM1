@@ -5,7 +5,7 @@ consonants and all, over FM chords, bass and drums. Shape her voice, write patte
 
 <p>
 <img src="site/media/screens/stage.png" width="200" alt="STAGE: her face and the syllable dial">
-<img src="site/media/screens/voice.png" width="200" alt="STAGE: a knob's picture (reverb)">
+<img src="site/media/screens/voice.png" width="200" alt="STAGE: a knob's picture (breath)">
 <img src="site/media/screens/dance.png" width="200" alt="DANCE: the singer dancing">
 <img src="site/media/screens/song.png" width="200" alt="SONG: the arrangement">
 <img src="site/media/screens/pattern.png" width="200" alt="PATTERN: the piano roll">
@@ -16,18 +16,22 @@ consonants and all, over FM chords, bass and drums. Shape her voice, write patte
 <img src="site/media/screens/library.png" width="200" alt="LIBRARY: ten song slots">
 </p>
 
-**Current release: [Miku-FM 0.9](https://github.com/MichaelAPerry/MIKU-FM1/releases/tag/v0.9)**, the English release: smooth dancing, even pose
-heights across all outfits, user DX7 voice names and a sustain pedal for every sound, on top of 0.7's six-operator DX7 engine,
-DX7 cartridge import, MIDI keyboard input, 10-song library, lyrics editing and 12 stage outfits.
+**[Miku-FM 1.0](https://github.com/MichaelAPerry/MIKU-FM1/releases/tag/v1.0)** redraws all 12 outfits and fixes
+stuck notes, English edits after saving and several screen and MIDI problems.
+[Release notes](docs/RELEASE_1_NOTES.md) · [Test results](docs/RELEASE_1_REVIEW.md)
+
+**Miku-FM 1.0 was tested in the emulator. It has not been tested on a physical FM-1.**
+Back up your data before installing. For USB rescue, hold **OCT−** while switching on.
+Read [Install and recovery](docs/INSTALL.md) first.
 
 **Try it in your browser, watch the trailer, install it:** https://michaelaperry.github.io/MIKU-FM1/ (the emulator runs the
 real firmware package; the installer works in Chrome or Edge over USB).
 
 ### Quick start
 
-1. Open the [website](https://michaelaperry.github.io/MIKU-FM1/), connect the FM-1 by USB and press **Install 0.9** (Chrome or Edge).
+1. Open the [website](https://michaelaperry.github.io/MIKU-FM1/), connect the FM-1 by USB and check the version and press **Install** (Chrome or Edge).
 2. Press **PLAY**: she sings. **HOME** steps through STAGE, DANCE, SONG, PATTERN, MIXER, GEN, LYRICS, PHRASE, LOOK, LIBRARY and DX7 BANK.
-3. Load your own DX7 sounds: open the [DX7 bank tool](https://michaelaperry.github.io/MIKU-FM1/bank.html), pick a `.syx`, send it,
+3. Load your own DX7 sounds: open the [DX7 bank tool](https://michaelaperry.github.io/MIKU-FM1/bank.html), select the FM-1 output, pick a `.syx`, send it,
    and press **REC** on the FM-1 within 10 seconds. Sending a cartridge from Dexed over USB works too.
 4. The [guide](https://michaelaperry.github.io/MIKU-FM1/guide.html) explains every page and control.
 
@@ -54,8 +58,7 @@ real firmware package; the installer works in Chrome or Edge over USB).
   STAGE; on DANCE she dances to the song. USB video output is not included yet (experimental, coming later).
 - **Guide:** [docs/MANUAL.md](docs/MANUAL.md) (also the website's [guide page](https://michaelaperry.github.io/MIKU-FM1/guide.html)),
   every control: [docs/CONTROLS.md](docs/CONTROLS.md), what is measured: [docs/VALIDATION.md](docs/VALIDATION.md).
-- **Status:** 0.9 (English singing, the phrase bank and the web editor) is the current release. 0.8 was built and attested on GitHub and booted in the fm1-emu emulator. Earlier versions run on real
-  FM-1s. Not yet tried on a real FM-1: DX7 SysEx over USB with Dexed and the bank tool, and MIDI keyboard input.
+- **Hardware checks still open.** Installation and rescue, USB and TRS MIDI, live audio and persistence after power cycling.
 - **Other firmwares' data:** Miku-FM does not read other firmwares' projects or samples (see below). Back up first.
 - **Licence:** code GPL-3.0-only; the singer is Hatsune Miku fan art under Crypton's Piapro Character License (free and
   non-commercial only): [LICENSING.md](LICENSING.md). The ten DX7 voices are original project data.

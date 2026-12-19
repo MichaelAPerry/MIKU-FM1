@@ -6,7 +6,7 @@
 > `../dx7-candidates/`.
 
 Start with [the engineering handoff and control map](../../DX7_BANK_HANDOFF.md),
-then [native walkthrough](device-walkthrough.mp4), [page gallery](dx7-device-pages.png)
+then [native walkthrough](../../archive/pre-1.0-media/dx7-bank/device-walkthrough.mp4), [page gallery](../../archive/pre-1.0-media/dx7-bank/dx7-device-pages.png)
 and [full-band listening example](audio/full-band.mp3).
 
 Per-preset first-row MP3s and editable v5 projects are under `audio/`. They use the

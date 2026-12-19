@@ -2,9 +2,9 @@
 
 Implementation: `d880f21`, feature/miku-nextgen-performance. PR21 stays draft.
 
-[Watch the actual firmware emulator walkthrough](menu-walkthrough.mp4).
-[Wardrobe and library contact sheet](menus.png).
-[Fresh boot restored custom scene](restored-look.png).
+[Watch the actual firmware emulator walkthrough](../../archive/pre-1.0-media/menu-redesign/menu-walkthrough.mp4).
+[Wardrobe and library contact sheet](../../archive/pre-1.0-media/menu-redesign/menus.png).
+[Fresh boot restored custom scene](../../archive/pre-1.0-media/menu-redesign/restored-look.png).
 
 The previous text-list LOOK screen now has a charcoal surface, a selected-outfit
 header/counter, a 140x96 stage preview, matching portrait, theme card, four

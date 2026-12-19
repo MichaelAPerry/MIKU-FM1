@@ -1,10 +1,12 @@
 # Native integration review evidence
 
+The 1.0 contact sheet replaces the early prototypes. Other archived pictures are in [historical captures](../../archive/pre-1.0-media/native-integration/).
+
 These screenshots come from the actual native firmware in fm1-emu, or the
 explicitly labelled computer companion. They are not concept images presented
 as working features. `paired-outfit-review.png` is a contact sheet exported from
 the actual packed firmware pixel rows, pairing each costume's neutral portrait
-and first dance pose. All eight dance and twelve face frames are in the source
+and a standing pose. All eight dance and twelve face frames are in the source
 atlases and covered by decoding/dirty-rectangle tests.
 
 Character artwork, including these derivative screenshots, remains PCL fan art:
@@ -20,11 +22,11 @@ www.piapro.net. Free/noncommercial only. See `LICENSING.md` at repository root.
 - `slot-ten-reboot.png`: persisted slot 10 loaded and playing after a fresh boot.
 - `native-lyrics.png`: editing real vocal units/durations/pitches.
 - `native-gen.png`: native Hyperpop generation and energy control.
-- `native-witch-portrait.png`, `native-fireworks.png`: matching native portrait,
+- `../../archive/pre-1.0-media/native-integration/native-witch-portrait.png`, `../../archive/pre-1.0-media/native-integration/native-fireworks.png`: matching native portrait,
   body, background, corners and fireworks.
-- `companion-wardrobe-effects.png`: browser with matching body/vocal portrait and
+- `../../archive/pre-1.0-media/native-integration/companion-wardrobe-effects.png`: browser with matching body/vocal portrait and
   shared firmware pixel assets. This is recorded real-engine state, not live USB.
-- `stage-effects-review.gif`: shared renderer's four animation phases.
+- `../../archive/pre-1.0-media/native-integration/stage-effects-review.gif`: shared renderer's four animation phases.
 - `video-measurements.json`: offline native target JPEG benchmark during real
   vocal/band playback with the witch outfit and effects. This is not delivered
   USB FPS, physical timing, or a test of combined UAC/MIDI/UVC.

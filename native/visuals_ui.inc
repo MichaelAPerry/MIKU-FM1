@@ -31,7 +31,7 @@ static void pg_visuals(uint32_t band){
         }
         txt(194,98,&FONT_S,"PRESETS",LOOK_MUTED,1);
         ui_panel(156,118,76,24,1);txt(194,122,&FONT_S,performance.palette?"WARM":"STYLE",C_TEL,1);
-        txt(194,146,&FONT_S,"EDIT BACK",LOOK_MUTED,1);txt(194,162,&FONT_S,"SAVE KEEP",C_PNK,1);
+        txt(193,146,&FONT_S,"EDIT DANCE",LOOK_MUTED,1);txt(193,162,&FONT_S,playing?"STOP 1ST":"SAVE KEEP",C_PNK,1);
         cv_rect(8,174,140,1,C_TEL);
 
         look_tile(8,180,"K1",bg[performance.background],C_TEL);

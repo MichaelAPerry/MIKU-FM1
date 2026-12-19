@@ -1,6 +1,6 @@
 # Historical handoff archive — not current instructions
 
-Archived on 2026-11-09. Read [the current handoff](../../CLAUDE_HANDOFF.md). Dates, feature status, measurements and merge instructions below are historical and may conflict with the current owner instructions. In particular, there is no authorization to merge automatically.
+Archived on 2026-11-09. Read [the current handoff](../../HANDOFF.md). Dates, feature status, measurements and merge instructions below are historical and may conflict with the current owner instructions. In particular, there is no authorization to merge automatically.
 
 ---
 
@@ -8,14 +8,14 @@ Archived on 2026-11-09. Read [the current handoff](../../CLAUDE_HANDOFF.md). Dat
 
 Latest branch work: default native now uses lossless compact portrait+dance artwork, saving32512B linked image space. Optional `native/build.sh --video` builds MIDI+UVC160x120 MJPEG with incremental integer JPEG, one8KiB frame and no extra framebuffer/core1 job; update loader retains original USB code. Video profile excludes UAC/CDC and has not been enumerated on a physical USB host. Default and optional packages pass native/emulator smoke;25 host tests plus patched-driver fake-SIE tests pass.
 
-Read [NEXTGEN_MEMORY.md](NEXTGEN_MEMORY.md) for exact linked budgets/reserves and [NEXTGEN_VIDEO_NATIVE.md](NEXTGEN_VIDEO_NATIVE.md) for adapter validation/limits. `--video-bench` is an emulator-only3-frame encoder benchmark, not a camera-stream build. Wardrobe revision3 corrects07 to Signal Suit and adds11 Moon Circuit witch; concepts only, matched production atlases still pending. Keep all work on the feature branch/draft PR; no release, merge, deployment or flash.
+Read [NEXTGEN_MEMORY.md](../NEXTGEN_MEMORY.md) for exact linked budgets/reserves and [NEXTGEN_VIDEO_NATIVE.md](../NEXTGEN_VIDEO_NATIVE.md) for adapter validation/limits. `--video-bench` is an emulator-only3-frame encoder benchmark, not a camera-stream build. Wardrobe revision3 corrects07 to Signal Suit and adds11 Moon Circuit witch; concepts only, matched production atlases still pending. Keep all work on the feature branch/draft PR; no release, merge, deployment or flash.
 
 ---
 
 # Next-generation feature branch handoff (2026-11-08)
 
 Work is on `feature/miku-nextgen-performance`, based on main `88b0ef3`; keep it separate until owner integration approval.
-Read [NEXTGEN_DEVELOPMENT.md](NEXTGEN_DEVELOPMENT.md) for per-phase implementation, measurements, limitations and owner decisions.
+Read [NEXTGEN_DEVELOPMENT.md](../NEXTGEN_DEVELOPMENT.md) for per-phase implementation, measurements, limitations and owner decisions.
 
 Native-ready: silent STAGE/DANCE SELECT; slower adjustable ANIMAL; added bass/drum presets; shared default dance state and fixed odd-width sprite decoding. Voice compensation is opt-in API-only. Host prototypes: editable lyric compiler, five GEN candidates, procedural visual concepts, stereo pedal DSP, MIDI-safe performance codec and recorded-state companion. Live USB audio/performance transmission and UVC are not implemented.
 

@@ -103,14 +103,14 @@ static void pg_lyrics(uint32_t band){
     {LyUnit *u=&lyric_units[at];int32_t y=52+(int32_t)(band-1u)*48;
      ui_panel(2,y-2,236,44,at==lyric_cursor);
      text[0]=0;catn(text,at+1u);cat(text," ");cat(text,u->flags&LY_REST?"REST":u->flags&LY_SUSTAIN?"HOLD":vstr(u->mora));
-     txt(5,y,&FONT_L,text,at==lyric_cursor?C_PNK:C_WHITE,0);
+     txt(5,y,&FONT_S,text,at==lyric_cursor?C_PNK:C_WHITE,0);
      text[0]=0;cat(text,"LEN ");catn(text,u->ticks);
      if(!(u->flags&LY_REST)){static const char *const pitch[12]={"C","C#","D","D#","E","F","F#","G","G#","A","A#","B"};uint32_t n=lyric_notes[at];cat(text," ");cat(text,pitch[n%12u]);if(n>=12u)catn(text,n/12u-1u);}
      txt(236,y,&FONT_S,text,C_TEL,2);
      text[0]=0;
      if(u->flags&LY_WORD_END)cat(text,"WORD ");if(u->flags&LY_PHRASE_END)cat(text,"PHRASE ");
      if(u->flags&LY_SEPARATE)cat(text,"SEP ");else if(!(u->flags&LY_REST))cat(text,"LEGATO ");
-     txt(5,y+24,&FONT_S,text,RGB(170,180,200),0);
+     txt(5,y+21,&FONT_S,text,RGB(170,180,200),0);
     }
     (void)i;
 }

@@ -1,7 +1,7 @@
 # Performance events and computer review prototype (2026-11-08)
 
 Current integration status: [NEXTGEN_NATIVE_INTEGRATION.md](NEXTGEN_NATIVE_INTEGRATION.md)
-and [CLAUDE_HANDOFF.md](../CLAUDE_HANDOFF.md) supersede earlier original-only,
+and [current handoff](../HANDOFF.md) supersede earlier original-only,
 host-only, provisional source-grid and memory figures in this milestone document.
 
 This implements a transport-independent event codec and a recorded-performance computer view. It does **not** implement

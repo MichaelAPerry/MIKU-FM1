@@ -20,12 +20,11 @@
 <body><main>
 <div class="top">
   <div class="brand">Miku<span>-FM</span> {{VERSION}} · <span style="color:var(--dim);font-weight:500">a singer in your FM-1</span></div>
-  <nav><a href="#new">New in {{VERSION}}</a><a href="#play">Play</a><a href="#trailer">Trailer</a><a href="#listen">Listen</a><a href="guide.html">Guide</a><a href="bank.html">DX7 bank tool</a><a href="editor.html">Phrase editor</a><a href="#install">Install</a></nav>
+  <nav><a href="#new">Features</a><a href="#play">Play</a><a href="#trailer">Trailer</a><a href="#listen">Listen</a><a href="guide.html">Guide</a><a href="bank.html">DX7 bank tool</a><a href="editor.html">Phrase editor</a><a href="#install">Install</a></nav>
 </div>
 
 <header class="hero">
   <div class="in">
-    <p class="label">SINGING SONGWRITER · M-VAVE FM-1 · VERSION {{VERSION}}</p>
     <h1>Miku<span>-FM</span><i>.</i></h1>
     <p class="tag">A tiny singer lives in your FM-1.</p>
     <p class="tag dim">She sings your songs in Japanese and English, with FM chords, bass and drums. Write them step by step, type the words on the keys, or let her dream one up.</p>
@@ -40,47 +39,44 @@
   </div>
   <div class="dancer" role="img" aria-label="The pixel singer dancing"></div>
 </header>
-<div class="marquee" aria-hidden="true"><span>うたって · sing it back · ららら · la la la · おとのはこ · a box of sound · うたって · sing it back · ららら · la la la · おとのはこ · a box of sound · </span></div>
 
 <section id="new">
-  <p class="label"><b>NEW</b> / WHAT'S NEW IN {{VERSION}}</p>
-  <h2>She sings English now.</h2>
-  <p class="note">Everything below is in the firmware you can play on this page and install at the bottom. <a href="guide.html">The guide</a> shows every control.</p>
+  <h2>English and Japanese lyrics</h2>
+  <p class="note">Miku-FM 1.0 keeps your 0.9 songs, looks and phrases. It fixes stuck notes and keeps English edits intact when you save. <a href="guide.html">The guide</a> shows every control.</p>
   <div class="grid">
-    <div class="card feat"><span class="num">ENGLISH</span><h3>English, in her own voice.</h3><p>The same synthesised voice, no samples, now sings English: clusters like "str", word endings like the "d" of "world", gliding vowels in "I" and "light". The words come through <a href="https://github.com/jamesondh/chimera-vocal-synth">CHIMERA</a>'s English front end, ported to the FM-1. <a href="#listen">Hear her</a>.</p></div>
-    <div class="card feat"><span class="num">PHRASE</span><h3>A bank of 64 phrases.</h3><p>A new PHRASE page keeps 64 phrases on the FM-1, English or Japanese, up to 48 syllables each. REC places one into the song, a syllable per note.</p></div>
-    <div class="card feat"><span class="num">LIVE</span><h3>A syllable a key.</h3><p>Every key sings the next syllable at its pitch; letting go ends the word. A MIDI keyboard or a DAW does the same, so any MIDI track can be her lyric track.</p></div>
-    <div class="card feat"><span class="num">TYPE</span><h3>Type on the keys.</h3><p>The 27 keys are A to Z and space: write the words right on the FM-1.</p></div>
-    <div class="card feat"><span class="num">EDITOR</span><h3>A phrase editor.</h3><p>One web page that also works offline: the full pronouncing dictionary, a piano roll, MIDI and karaoke import, a preview in her real voice, and USB to the FM-1. <a href="editor.html">Open the editor</a>.</p></div>
-    <div class="card feat"><span class="num">MOUTH</span><h3>Lips for every sound.</h3><p>One new set of mouth pictures, shared by all 12 outfits, follows English and Japanese alike. And the firmware got smaller than 0.8.</p></div>
+    <div class="feat"><h3>English, in her own voice.</h3><p>The same synthesised voice, no samples, now sings English: clusters like "str", word endings like the "d" of "world", gliding vowels in "I" and "light". The words come through <a href="https://github.com/jamesondh/chimera-vocal-synth">CHIMERA</a>'s English front end, ported to the FM-1. <a href="#listen">Hear her</a>.</p></div>
+    <div class="feat"><h3>A bank of 64 phrases.</h3><p>The PHRASE page keeps 64 phrases on the FM-1, English or Japanese, up to 48 syllables each. REC places one into the song, a syllable per note.</p></div>
+    <div class="feat"><h3>A syllable a key.</h3><p>Every key sings the next syllable at its pitch; letting go ends the word. A MIDI keyboard or a DAW does the same, so any MIDI track can be her lyric track.</p></div>
+    <div class="feat"><h3>Type on the keys.</h3><p>The 27 keys are A to Z and space: write the words right on the FM-1.</p></div>
+    <div class="feat"><h3>A phrase editor.</h3><p>One web page that also works offline: the full pronouncing dictionary, a piano roll, MIDI and karaoke import, a preview in her real voice, and USB to the FM-1. <a href="editor.html">Open the editor</a>.</p></div>
+    <div class="feat"><h3>Lips for every sound.</h3><p>One new set of mouth pictures, shared by all 12 outfits, follows English and Japanese alike.</p></div>
   </div>
-  <p class="label" style="margin-top:2em"><b>0.8</b> / SMOOTH AND SEEN</p>
+  <h2>Performance and controls</h2>
   <div class="grid">
-    <div class="card feat"><span class="num">DANCE</span><h3>Every frame on time.</h3><p>The dancer used to stutter while a song played: a frame could take longer to draw than its beat. Now she draws while the screen updates, and every frame lands on time.</p></div>
-    <div class="card feat"><span class="num">LOOK</span><h3>No more size jumps.</h3><p>All 12 outfits keep the same height from pose to pose. The bow at the end still bows.</p></div>
-    <div class="card feat"><span class="num">NAMES</span><h3>Name your voices.</h3><p>Rename the 32 DX7 voices in your user bank right on the FM-1.</p></div>
-    <div class="card feat"><span class="num">PEDAL</span><h3>Sustain on everything.</h3><p>The sustain pedal now holds the singer and the classic chords and bass too, not only the DX7 voices. Plus tidier BANK and LIBRARY screens.</p></div>
+    <div class="feat"><h3>Smoother dancing.</h3><p>The FM-1 draws the next strip of the dancer while the screen receives the previous one.</p></div>
+    <div class="feat"><h3>No more size jumps.</h3><p>All 12 outfits keep the same height from pose to pose. The bow at the end still bows.</p></div>
+    <div class="feat"><h3>Name your voices.</h3><p>Rename the 32 DX7 voices in your user bank right on the FM-1.</p></div>
+    <div class="feat"><h3>Sustain on everything.</h3><p>The sustain pedal now holds the singer and the classic chords and bass too, not only the DX7 voices. Plus tidier BANK and LIBRARY screens.</p></div>
   </div>
-  <p class="label" style="margin-top:2em"><b>0.7</b> / A BIGGER BOX OF SOUND</p>
+  <h2>Sounds and songs</h2>
   <div class="grid">
-    <div class="card feat"><span class="num">DX7</span><h3>Six-operator FM.</h3><p>A real DX7 engine with ten original voices, and every operator editable on the FM-1: ratios, envelopes, scaling, LFO. Your edits are saved inside the song.</p></div>
-    <div class="card feat"><span class="num">CARTRIDGES</span><h3>Your own 32 voices.</h3><p>Send a DX7 cartridge or a single voice from Dexed, or from the <a href="bank.html">bank tool</a> right here, and keep a user bank of 32. Save it back as a .syx whenever you like.</p></div>
-    <div class="card feat"><span class="num">MIDI</span><h3>Play her from a keyboard.</h3><p>Notes from a MIDI keyboard play the current track. The sustain pedal holds every sound; on DX7 chords and bass pitch bend works too, and the bass can glide.</p></div>
-    <div class="card feat"><span class="num">SONGS</span><h3>Ten slots, four folk songs.</h3><p>Sakura Sakura, Tōryanse, Furusato and Kōjō no Tsuki are ready in slots 1 to 4, written as ordinary songs you can edit. The LIBRARY page loads, saves and restores them.</p></div>
-    <div class="card feat"><span class="num">LYRICS</span><h3>Edit what she sings.</h3><p>A LYRICS page for the syllables of a vocal pattern: change them, hold a vowel, mark words and phrases, copy a lyric onto another melody.</p></div>
-    <div class="card feat"><span class="num">LOOK</span><h3>Dress the stage.</h3><p>Per song: 12 outfits, backgrounds, frames and stage effects (fireworks, sparkles, confetti, smoke, beams). The look is saved with the song's slot.</p></div>
-    <div class="card feat"><span class="num">GEN</span><h3>Five new styles.</h3><p>HYPERPOP, FUTURE BASS, JERSEY CLUB, DIGICORE and IDOL POP join POP, BALLAD, DANCE and CHIP, each with its own DX7 chords and bass. Hear them <a href="#listen">below</a>.</p></div>
+    <div class="feat"><h3>Six-operator FM.</h3><p>A real DX7 engine with ten original voices, and every operator editable on the FM-1: ratios, envelopes, scaling, LFO. Your edits are saved inside the song.</p></div>
+    <div class="feat"><h3>Your own 32 voices.</h3><p>Send a DX7 cartridge or a single voice from Dexed, or from the <a href="bank.html">bank tool</a> right here, and keep a user bank of 32. Save it back as a .syx whenever you like.</p></div>
+    <div class="feat"><h3>Play her from a keyboard.</h3><p>Notes from a MIDI keyboard play the current track. The sustain pedal holds every sound; on DX7 chords and bass pitch bend works too, and the bass can glide.</p></div>
+    <div class="feat"><h3>Ten slots, four folk songs.</h3><p>Sakura Sakura, Tōryanse, Furusato and Kōjō no Tsuki are ready in slots 1 to 4, written as ordinary songs you can edit. The LIBRARY page loads, saves and restores them.</p></div>
+    <div class="feat"><h3>Edit what she sings.</h3><p>A LYRICS page for the syllables of a vocal pattern: change them, hold a vowel, mark words and phrases, copy a lyric onto another melody.</p></div>
+    <div class="feat"><h3>Dress the stage.</h3><p>Per song: 12 outfits, backgrounds, frames and stage effects (fireworks, sparkles, confetti, smoke, beams). The look is saved with the song's slot.</p></div>
+    <div class="feat"><h3>Five new styles.</h3><p>HYPERPOP, FUTURE BASS, JERSEY CLUB, DIGICORE and IDOL POP join POP, BALLAD, DANCE and CHIP, each with its own DX7 chords and bass. Hear them <a href="#listen">below</a>.</p></div>
   </div>
-  <p class="note">Coming later: video out over USB. It is not in {{VERSION}}.</p>
+  <p class="note">The standard package does not include USB video.</p>
 </section>
 
 <section id="stage">
-  <p class="label"><b>01</b> / ON STAGE</p>
   <h2>Her screens.</h2>
-  <p class="note">Native firmware renders: the real package running in the emulator, unchanged.</p>
+  <p class="note">These screens come from Miku-FM 1.0 running in the emulator. All 12 outfits have new portraits and dance poses.</p>
   <div class="grid">
     <figure class="shot"><img src="media/screens/stage.png" alt="STAGE page: the singer's face and the syllable dial" loading="lazy"><figcaption><b>STAGE</b> · her face sings every syllable; the dial picks the next one</figcaption></figure>
-    <figure class="shot"><img src="media/screens/voice.png" alt="STAGE: a knob turned, its picture" loading="lazy"><figcaption><b>STAGE · knobs</b> · every knob shows what it does: here the reverb's tail</figcaption></figure>
+    <figure class="shot"><img src="media/screens/voice.png" alt="STAGE: a knob turned, its picture" loading="lazy"><figcaption><b>STAGE · knobs</b> · every knob shows what it does: here the breath level</figcaption></figure>
     <figure class="shot"><img src="media/screens/dance.png" alt="DANCE page: the singer full body" loading="lazy"><figcaption><b>DANCE</b> · she sways on the beat, sings, throws her arms up in the chorus, bows at the end</figcaption></figure>
     <figure class="shot"><img src="media/screens/song.png" alt="SONG page: the arrangement" loading="lazy"><figcaption><b>SONG</b> · rows of patterns: intro, verse, chorus, outro</figcaption></figure>
     <figure class="shot"><img src="media/screens/pattern.png" alt="PATTERN page: piano roll" loading="lazy"><figcaption><b>PATTERN</b> · a piano roll per track; every vocal note carries its syllable</figcaption></figure>
@@ -97,11 +93,10 @@
 </section>
 
 <section id="play">
-  <p class="label"><b>02</b> / PLAY IT HERE</p>
   <h2>Your FM-1, in the browser.</h2>
   <p>This is the firmware package itself, emulated by <a href="https://github.com/joakimeriksson/fm1-emu">fm1-emu</a>. Click it, then:</p>
   <ol>
-    <li><b>PLAY</b>: she sings the demo 「おとのはこ」. <b>HOME</b> steps through STAGE, DANCE, SONG, PATTERN, MIXER, GEN, LYRICS, PHRASE, LOOK, the song LIBRARY and the DX7 BANK. On STAGE or DANCE, <b>ARP</b> jumps to the LIBRARY: <b>SELECT</b> a slot, <b>PLAY</b> plays it (slots 1 to 4 are the folk songs).</li>
+    <li><b>PLAY</b>: on first use she sings SAKURA SAKURA. <b>HOME</b> steps through STAGE, DANCE, SONG, PATTERN, MIXER, GEN, LYRICS, PHRASE, LOOK, the song LIBRARY and the DX7 BANK. On STAGE or DANCE, <b>ARP</b> jumps to the LIBRARY: <b>SELECT</b> a slot, <b>PLAY</b> plays it (slots 1 to 4 are the folk songs).</li>
     <li>On SONG, PATTERN, MIXER and GEN, <b>FX · SCL · ENV · LFO</b> pick the track (vocal, chords, bass, drums); the keys play it. On PATTERN a key writes the step.</li>
     <li>On STAGE the knobs shape her voice: <b>FX</b>, <b>ENV</b>, <b>LFO</b> switch the four knobs (effects, envelope, vibrato), and holding one of them, or <b>SEL</b>, opens a deeper layer (source, effect details, articulation, harmony). <b>SELECT</b> turns the syllable dial.</li>
     <li>On GEN: knob 1 the style (nine of them), 2 the key, 3 major or minor, 4 the seed; <b>REC</b> writes a new song, <b>PLAY</b> plays it.</li>
@@ -114,14 +109,12 @@
 </section>
 
 <section id="trailer">
-  <p class="label"><b>03</b> / THE TRAILER</p>
   <h2>Meet her.</h2>
   <video controls preload="none" poster="media/trailer.jpg" src="media/trailer.mp4"></video>
   <p class="note">Every screen and every sound in it is the firmware running in the emulator; nothing is mocked up.</p>
 </section>
 
 <section id="listen">
-  <p class="label"><b>04</b> / LISTEN</p>
   <h2>Songs she sings.</h2>
   <p class="note">Rendered on a computer by the same C engine that runs in the FM-1's audio interrupt. The classic styles first.</p>
   <div class="grid3">
@@ -132,7 +125,7 @@
     <div class="card song"><b>GEN · DANCE</b><span class="note">A minor, seed 42. Four on the floor.</span><audio controls preload="none" src="media/listen/gen-dance.mp3"></audio></div>
     <div class="card song"><b>GEN · CHIP</b><span class="note">G major, seed 300. Square waves and fast arps.</span><audio controls preload="none" src="media/listen/gen-chip.mp3"></audio></div>
   </div>
-  <h3 style="margin-top:28px">New in {{VERSION}}: English.</h3>
+  <h3 style="margin-top:28px">Features: English.</h3>
   <p class="note">Rendered by the same engine: the words typed as text, turned into syllables by the English front end, one syllable per note. First a whole song, then two short voice-only phrases.</p>
   <div class="grid3">
     <div class="card song"><b>GEN · IDOL POP, in English</b><span class="note">A whole song from the GEN page (seed 2), its melody sung to English words typed as text: "Wake up in a neon town, every light is singing out. Hello world, I sing for you, under the electric blue…" Band and voice from the firmware's engine.</span><audio controls preload="none" src="media/listen/english-idol-pop.mp3"></audio></div>
@@ -152,21 +145,19 @@
 </section>
 
 <section id="inside">
-  <p class="label"><b>05</b> / WHAT SHE CAN DO</p>
-  <h2>A whole little studio.</h2>
+  <h2>Tracks and instruments</h2>
   <div class="grid">
-    <div class="card feat"><span class="num">VOICE</span><h3>She really sings.</h3><p>A formant voice, synthesised live: Japanese morae and English syllables with their consonants, five characters, whisper, fry, a harmony voice, chorus, delay, reverb, drive. No samples.</p></div>
-    <div class="card feat"><span class="num">SONG</span><h3>Four tracks, one song.</h3><p>Vocal, chords, bass and drums. Classic FM sounds or six-operator DX7 voices on chords and bass. 16 patterns per track, 64 rows with sections, swing, undo, 10 song slots with four Japanese folk songs ready to play.</p></div>
-    <div class="card feat"><span class="num">GEN</span><h3>Dream one up.</h3><p>HYPERPOP, FUTURE BASS, JERSEY CLUB, DIGICORE, IDOL POP, or the classic POP, BALLAD, DANCE and CHIP, in any key. Each new style brings its own DX7 chords and bass. Lock what you like, regenerate the rest. Keep it or drop it.</p></div>
-    <div class="card feat"><span class="num">STAGE</span><h3>She is on stage.</h3><p>A pixel face whose lips follow every sound, Japanese or English, and a full-body dancer that moves to your song, in 12 outfits, with backgrounds, frames and stage effects chosen per song.</p></div>
-    <div class="card feat"><span class="num">DX7</span><h3>A real six-operator FM bank.</h3><p>All 32 DX7 algorithms, feedback, envelopes, LFO, pitch bend, sustain and bass glide. Ten original voices, every operator editable on the device, and your edits saved inside the song.</p></div>
-    <div class="card feat"><span class="num">MIDI</span><h3>Bring your cartridges.</h3><p>Send a DX7 bank or single voice from Dexed or the <a href="bank.html">bank tool</a> over USB and keep 32 voices of your own; save them back as a .syx. Play any track from a MIDI keyboard; DX7 voices answer the sustain pedal and pitch bend.</p></div>
+    <div class="feat"><h3>The singing voice.</h3><p>A formant voice, synthesised live: Japanese morae and English syllables with their consonants, five characters, whisper, fry, a harmony voice, chorus, delay, reverb, drive. No samples.</p></div>
+    <div class="feat"><h3>Four tracks, one song.</h3><p>Vocal, chords, bass and drums. Classic FM sounds or six-operator DX7 voices on chords and bass. 16 patterns per track, 64 rows with sections, swing, undo, 10 song slots with four Japanese folk songs ready to play.</p></div>
+    <div class="feat"><h3>Generate a song.</h3><p>HYPERPOP, FUTURE BASS, JERSEY CLUB, DIGICORE, IDOL POP, or the classic POP, BALLAD, DANCE and CHIP, in any key. Each new style brings its own DX7 chords and bass. Lock what you like, regenerate the rest. Keep it or drop it.</p></div>
+    <div class="feat"><h3>She is on stage.</h3><p>A pixel face whose lips follow every sound, Japanese or English, and a full-body dancer that moves to your song, in 12 outfits, with backgrounds, frames and stage effects chosen per song.</p></div>
+    <div class="feat"><h3>A real six-operator FM bank.</h3><p>All 32 DX7 algorithms, feedback, envelopes, LFO, pitch bend, sustain and bass glide. Ten original voices, every operator editable on the device, and your edits saved inside the song.</p></div>
+    <div class="feat"><h3>Bring your cartridges.</h3><p>Send a DX7 bank or single voice from Dexed or the <a href="bank.html">bank tool</a> over USB and keep 32 voices of your own; save them back as a .syx. Play any track from a MIDI keyboard; DX7 voices answer the sustain pedal and pitch bend.</p></div>
   </div>
 </section>
 
 <section id="install">
-  <p class="label"><b>VERSION {{VERSION}}</b> / INSTALL WITH CARE</p>
-  <h2>Bring her home.</h2>
+  <h2>Install Miku-FM {{VERSION}}</h2>
   <div class="card">
     <p>{{BUILD}}</p>
     <div class="btns">
@@ -175,8 +166,7 @@
       <a class="btn alt" href="https://github.com/MichaelAPerry/MIKU-FM1/releases">GitHub releases ↗</a>
     </div>
     <p class="note">SHA-256 <code>{{SHA256}}</code></p>
-    <p class="note warnbox"><b>Miku-FM is an early development build.</b> It runs on a real FM-1 (installed with this page's installer; songs save
-      and load), but few people have tried it yet. Install it only if you are ready to use the USB rescue:
+    <p class="note warnbox"><b>Back up your data before installing.</b> Miku-FM 1.0 was tested in the emulator. It has not been tested on a physical FM-1. Check the version and connect only the FM-1 you want to update. Install it only if you are ready to use the USB rescue:
       hold OCT− while switching on. The installer needs Chrome or Edge (Web MIDI) and a USB data cable. It can also take you back to the official V15.</p>
     <p class="note">Miku-FM does not read other firmwares' projects or samples, and saving replaces the settings other Felucca-family firmwares keep. Back up first.
       <a href="https://github.com/MichaelAPerry/MIKU-FM1/blob/main/docs/INSTALL.md">Install and recovery guide ↗</a> ·
@@ -185,7 +175,6 @@
 </section>
 
 <section id="thanks">
-  <p class="label">WITH GRATITUDE / OUR ROOTS</p>
   <h2>Built on generous work.</h2>
   <p>Miku-FM runs on <a href="https://github.com/zvenson/dinghy">Dinghy</a> by zvenson, the FM-1 firmware platform (GPL-3.0-only),
     whose base comes from <a href="https://github.com/hugelton/Felucca">Felucca</a> by Leo Kuroshita

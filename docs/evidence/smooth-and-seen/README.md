@@ -1,16 +1,9 @@
 # 0.8 review evidence
 
-These images are **host evidence**, not CPU emulator or device screenshots.
-The sprite contact sheets decode the actual firmware atlases, in outfit order,
-with the eight DANCE frames left to right:
+[Original 0.8 comparison](https://github.com/MichaelAPerry/MIKU-FM1/tree/v0.9/docs/evidence/smooth-and-seen).
+The two local sheets now show the **1.0** packed dance poses at 1× and 2× in saved order.
 
-| Before | After |
-| --- | --- |
-| ![Before sprites](sprites-before.png) | ![After sprites](sprites-after.png) |
-
-The added wardrobe upright frames now share a silhouette height before atlas
-packing; frame 7 remains a bow. Original art remains pixel-exact. Pose-dependent
-widths and head angles are intentional, not dynamic renderer scaling.
+[1×](sprites-before.png) · [2×](sprites-after.png)
 
 The BANK/LIBRARY host screenshots execute the actual native UI with pinned
 Dinghy's fake host backend. A validation-only shim supplies absent timer, random

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(miku_fm VERSION 0.5 LANGUAGES C)
+project(miku_fm VERSION 1.0 LANGUAGES C)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 add_library(miku_core STATIC firmware/sequencer/sequencer.c firmware/audio/vocal/vocal.c firmware/audio/fvoice/fvoice.c firmware/audio/band/band.c firmware/platform/fm1_runtime.c firmware/ui/stage.c shared/song_io.c)
@@ -166,6 +166,8 @@ target_link_libraries(playback_edit_tests PRIVATE miku_engine miku_dx7 m)
 add_test(NAME playback_edits COMMAND playback_edit_tests)
 if(NOT MSVC)
  add_test(NAME page_text COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_page_text.py ${CMAKE_SOURCE_DIR} ${CMAKE_C_COMPILER})
+ add_test(NAME sheet_conversion COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check_sheet.py)
+ add_test(NAME walkthrough COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_walkthrough.py)
 endif()
 # The DX7 bank tool (site/bank.html, site/js/dx7syx.js): the factory .syx is generated from assets/dx7/factory.packed, the page's
 # JS packed <-> VCED conversion is checked against the firmware's C code (needs node for the JS half; skipped without it).
@@ -184,9 +186,22 @@ add_test(NAME editor_html COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tool
 set_tests_properties(editor_html PROPERTIES SKIP_RETURN_CODE 77)
 find_program(EDITOR_NODE_EXECUTABLE node)
 if(EDITOR_NODE_EXECUTABLE)
+  add_test(NAME web_devices COMMAND ${EDITOR_NODE_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_web_devices.mjs)
   add_executable(editor_vectors tests/editor_vectors.c)
   target_link_libraries(editor_vectors PRIVATE miku_song)
   add_test(NAME editor_js COMMAND ${CMAKE_COMMAND}
     "-DVECTORS=$<TARGET_FILE:editor_vectors>" "-DNODE=${EDITOR_NODE_EXECUTABLE}"
     -P "${CMAKE_SOURCE_DIR}/tests/test_editor.cmake")
+endif()
+# Damaged files and USB messages against every decoder, and the device's phrase store, under the sanitizers.
+if(UNIX)
+ file(GLOB DAMAGED_SRC firmware/song/*.c firmware/app/*.c firmware/audio/fmband/*.c firmware/audio/dx7/*.c firmware/audio/fvoice/*.c)
+ list(FILTER DAMAGED_SRC EXCLUDE REGEX "band_demo")
+ add_executable(damaged_input_tests tests/test_damaged_input.c ${DAMAGED_SRC} firmware/ui/performance.c firmware/audio/vfx/vfx.c firmware/ui/stagefx.c  shared/song_io.c)
+ target_include_directories(damaged_input_tests PRIVATE ${CMAKE_SOURCE_DIR})
+ target_compile_options(damaged_input_tests PRIVATE -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all)
+ target_link_options(damaged_input_tests PRIVATE -fsanitize=address,undefined)
+ target_link_libraries(damaged_input_tests PRIVATE miku_sprite_codec m)
+ add_test(NAME damaged_input COMMAND damaged_input_tests)
+ add_test(NAME native_phrase_store COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_native_phrase_store.py ${CMAKE_SOURCE_DIR} ${CMAKE_BINARY_DIR} ${CMAKE_C_COMPILER})
 endif()

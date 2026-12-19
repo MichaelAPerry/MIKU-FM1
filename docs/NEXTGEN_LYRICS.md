@@ -1,7 +1,7 @@
 # Reusable lyric phrases and native pattern adapter (2026-11-09)
 
 Current integration status: [NEXTGEN_NATIVE_INTEGRATION.md](NEXTGEN_NATIVE_INTEGRATION.md)
-and [CLAUDE_HANDOFF.md](../CLAUDE_HANDOFF.md) supersede earlier original-only,
+and [current handoff](../HANDOFF.md) supersede earlier original-only,
 host-only, provisional source-grid and memory figures in this milestone document.
 
 `firmware/song/lyrics.c,h` adds a freestanding text compiler over the existing mora table. It produces caller-owned,

@@ -19,10 +19,7 @@ The factory songs therefore contain complete melody forms with vocal first
 verses, editable accompaniment and instrumental endings. Additional verses have
 not been silently added. The owner should review the arrangements by listening.
 
-Signal Suit is a technical bodysuit, not the earlier mistaken “zettai” concept.
-Summer Beat is the requested sporty bikini. Moon Circuit is the witch option.
-The eleven outfit options remain marked prototype pending final creative review.
-All original singer source sheets and original default pixels remain intact.
+The [1.0 wardrobe](NEXTGEN_WARDROBE.md) supersedes the prototype art. All twelve IDs remain in use.
 
 ## Native song library
 

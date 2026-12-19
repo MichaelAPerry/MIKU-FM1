@@ -24,9 +24,9 @@ source=r'''
 #define EN_PANIC 0
 #define EN_HUSH 1
 static Song sg,prior;
-static uint8_t enc[SONG_ENC_MAX],flash[10][SONG_ENC_MAX];static uint32_t valid[10]; /* valid[s] = stored record length, 0 = empty */
+static uint8_t enc[SONG_ENC_CAP],flash[10][SONG_ENC_CAP];static uint32_t valid[10]; /* valid[s] = stored record length, 0 = empty */
 static ScenePrefs pf,persist;
-static struct {uint32_t act;}en;
+static struct {uint32_t act,qt,qh;}en;
 static PerfState performance;
 static uint32_t settings_fail,modified,pend,pend_t,pend_arg,fm1_ms,playing,toast_err;
 static const char *last_toast;
@@ -36,14 +36,22 @@ static void scene_load(uint32_t slot){assert(slot<10);perf_scene_decode(&perform
 static void stop_wait(void){playing=0;}static void after_load(void){modified=0;}
 static int en_post(void *e,unsigned a,unsigned b,unsigned c,unsigned d){(void)e;(void)a;(void)b;(void)c;(void)d;return 1;}
 static int settings_save(const void *p,unsigned n){if(settings_fail)return -1;assert(n==sizeof persist);memcpy(&persist,p,n);return 0;}
-static int slot_save(unsigned s,const void *p,unsigned n){assert(s<10&&(n==SONG_ENC_SIZE||n==SONG_ENC_MAX));memcpy(flash[s],p,n);valid[s]=n;return 0;}
+static int slot_save(unsigned s,const void *p,unsigned n){assert(s<10&&(n==SONG_ENC_SIZE||n==SONG_ENC_MAX||n==SONG_ENC_V6(1)));memcpy(flash[s],p,n);valid[s]=n;return 0;}
 static uint32_t sload(uint32_t s){assert(s<10);if(!valid[s])return 0;memcpy(enc,flash[s],valid[s]);return valid[s];}
 static void do_new(void){sg_init(&sg);modified=0;}static void do_demo(void){song_demo(&sg);modified=0;}
+static const char *toast_s;
+static unsigned dirty;
+static void mk(unsigned bits){dirty|=bits;}
+SLOT_PROMPT
 SLOT_NAME
+SILENCE
 DO_SAVE
 DO_LOAD
 GUARDED
 int main(void){
+ pend=4;toast_s=slot_overwrite;cancel_slot_prompt();assert(!pend&&!toast_s&&dirty==0x21u);
+ pend=1;toast_s=slot_unsaved;cancel_slot_prompt();assert(!pend&&!toast_s);
+ pend=7;toast_s="DX7";cancel_slot_prompt();assert(pend==7&&toast_s);
  char name[9];sp_defaults(&pf);perf_init(&performance);
  for(unsigned i=0;i<10;i++){assert(slot_name(i,name)==(i<4));if(i<4){do_load(i);assert(pf.slot==i&&song_encode(&sg,enc,sizeof enc)==SONG_ENC_SIZE);}}
  for(unsigned i=0;i<10;i++){
@@ -69,10 +77,23 @@ int main(void){
  /* the song is saved even when the look cannot be persisted: distinct message, song not marked unsaved */
  sf_load(&sg,3);sg.bpm=77;modified=1;settings_fail=1;do_save(6);settings_fail=0;
  assert(valid[6]==SONG_ENC_SIZE&&!modified&&toast_err&&!strcmp(last_toast,"SONG SAVED - LOOK NOT SAVED"));
+ en.qh=1;do_save(7);assert(toast_err==0&&!strcmp(last_toast,"TAIL PLAYING - SAVE AGAIN"));
+ en.qt=1;en.act=1;assert(!silence());en.act=0;
+ /* A deleted word can still be in undo. Compact only the file. */
+ {Undo u;uint8_t ph[8]={0,0,0,1};sg_init(&sg);un_init(&u);
+  int a=sg_syl_add(&sg,ph,"one"),b=sg_syl_add(&sg,ph,"two");
+  Step st={{60,2,(uint8_t)a,12}};assert(sg_set_step(&sg,0,0,0,&st));
+  st.v[2]=(uint8_t)b;assert(sg_set_step(&sg,0,0,2,&st));
+  un_push_pat(&u,&sg,0,0);sg_clear_step(&sg,0,0,0);prior=sg;
+  do_save(7);assert(valid[7]==SONG_ENC_V6(1)&&!memcmp(&prior,&sg,sizeof sg));
+  assert(un_pop(&u,&sg));assert(!strcmp(sg_syl(&sg,sg.pat[0][0][0].v[2])->text,"one"));
+  assert(!strcmp(sg_syl(&sg,sg.pat[0][0][2].v[2])->text,"two"));
+  do_load(7);assert(sg.nsyl==1&&!strcmp(sg_syl(&sg,sg.pat[0][0][2].v[2])->text,"two"));}
  puts("native library: 10 save/load round trips, factory fallback, non-destructive restore, unsaved guards, visual preference persistence");return 0;
 }
 '''
-for key,name in [('SLOT_NAME','slot_name'),('DO_SAVE','do_save'),('DO_LOAD','do_load'),('GUARDED','guarded')]:source=source.replace(key,function(name))
+source=source.replace('SLOT_PROMPT',text[text.index('static const char slot_unsaved'):text.index('/* ---- external MIDI in')])
+for key,name in [('SLOT_NAME','slot_name'),('SILENCE','silence'),('DO_SAVE','do_save'),('DO_LOAD','do_load'),('GUARDED','guarded')]:source=source.replace(key,function(name))
 with tempfile.TemporaryDirectory() as tmp:
  p=Path(tmp);(p/'library.c').write_text(source)
  subprocess.run([cc,'-std=c11','-O2','-Wall','-Wextra','-I'+str(root),str(p/'library.c'),*[str(root/'firmware/song'/f) for f in ['song.c','dx7_edit.c','song_io.c','factory.c','mora.c','demo.c']],str(root/'firmware/audio/dx7/dx7.c'),str(root/'firmware/audio/fmband/fmband_mx.c'),str(root/'firmware/audio/fmband/fmband_tables.c'),str(root/'firmware/ui/performance.c'),str(root/'firmware/ui/stagefx.c'),str(root/'firmware/ui/sprite_codec.c'),str(root/'firmware/ui/scene_prefs.c'),'-o',str(p/'test')],check=True)

@@ -1,12 +1,14 @@
+> Historical snapshot. See the [current handoff](../../HANDOFF.md) for 1.0.
+
 # Current MIKU-FM1 handoff
 
-Start with **[CLAUDE_CODE_REVIEW.md](../CLAUDE_CODE_REVIEW.md)** for the independent
+Start with **[CLAUDE_CODE_REVIEW.md](CLAUDE_CODE_REVIEW.md)** for the independent
 review of draft PR21 on `feature/miku-nextgen-performance`.
-[CLAUDE_HANDOFF.md](../CLAUDE_HANDOFF.md) is the concise current index.
+[CLAUDE_HANDOFF.md](CLAUDE_HANDOFF.md) is the concise current index.
 
 The actual six-operator DX7 renderer, BANK/operator editor, eight source patches
 and embedded v5 project snapshots are implemented. Current commands, limitations,
-listening examples and native proof are in [DX7_BANK_HANDOFF.md](DX7_BANK_HANDOFF.md).
+listening examples and native proof are in [DX7_BANK_HANDOFF.md](../DX7_BANK_HANDOFF.md).
 Earlier plan-only status and the64 KiB flash-reserve requirement are superseded.
 
 Current validation baseline:46 local host tests pass; default/video/benchmark

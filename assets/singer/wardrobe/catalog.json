@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "status": "concept-review-only",
+  "status": "approved",
   "source_references": [
     "assets/singer/reference.webp",
     "assets/singer/stage.webp",
@@ -11,80 +11,80 @@
     {
       "concept": 1,
       "name": "Encore",
-      "approved": false,
-      "portrait_atlas": null,
-      "dance_atlas": null
+      "approved": true,
+      "portrait_atlas": "companion/media/encore-face.png",
+      "dance_atlas": "companion/media/encore-stage.png"
     },
     {
       "concept": 2,
       "name": "Off Duty",
-      "approved": false,
-      "portrait_atlas": null,
-      "dance_atlas": null
+      "approved": true,
+      "portrait_atlas": "companion/media/off-duty-face.png",
+      "dance_atlas": "companion/media/off-duty-stage.png"
     },
     {
       "concept": 3,
       "name": "Retro Wave",
-      "approved": false,
-      "portrait_atlas": null,
-      "dance_atlas": null
+      "approved": true,
+      "portrait_atlas": "companion/media/retro-wave-face.png",
+      "dance_atlas": "companion/media/retro-wave-stage.png"
     },
     {
       "concept": 4,
       "name": "Prism",
-      "approved": false,
-      "portrait_atlas": null,
-      "dance_atlas": null
+      "approved": true,
+      "portrait_atlas": "companion/media/prism-face.png",
+      "dance_atlas": "companion/media/prism-stage.png"
     },
     {
       "concept": 5,
       "name": "Neon Punk",
-      "approved": false,
-      "portrait_atlas": null,
-      "dance_atlas": null
+      "approved": true,
+      "portrait_atlas": "companion/media/neon-punk-face.png",
+      "dance_atlas": "companion/media/neon-punk-stage.png"
     },
     {
       "concept": 6,
       "name": "City Beat",
-      "approved": false,
-      "portrait_atlas": null,
-      "dance_atlas": null
+      "approved": true,
+      "portrait_atlas": "companion/media/city-beat-face.png",
+      "dance_atlas": "companion/media/city-beat-stage.png"
     },
     {
       "concept": 7,
       "name": "Signal Suit",
-      "approved": false,
-      "portrait_atlas": null,
-      "dance_atlas": null
+      "approved": true,
+      "portrait_atlas": "companion/media/signal-suit-face.png",
+      "dance_atlas": "companion/media/signal-suit-stage.png"
     },
     {
       "concept": 8,
       "name": "Summer Beat",
-      "approved": false,
-      "portrait_atlas": null,
-      "dance_atlas": null
+      "approved": true,
+      "portrait_atlas": "companion/media/summer-beat-face.png",
+      "dance_atlas": "companion/media/summer-beat-stage.png"
     },
     {
       "concept": 9,
       "name": "Snow Glow",
-      "approved": false,
-      "portrait_atlas": null,
-      "dance_atlas": null
+      "approved": true,
+      "portrait_atlas": "companion/media/snow-glow-face.png",
+      "dance_atlas": "companion/media/snow-glow-stage.png"
     },
     {
       "concept": 10,
       "name": "Festival",
-      "approved": false,
-      "portrait_atlas": null,
-      "dance_atlas": null
+      "approved": true,
+      "portrait_atlas": "companion/media/festival-face.png",
+      "dance_atlas": "companion/media/festival-stage.png"
     },
     {
       "concept": 11,
       "name": "Moon Circuit",
-      "approved": false,
-      "portrait_atlas": null,
-      "dance_atlas": null
+      "approved": true,
+      "portrait_atlas": "companion/media/moon-circuit-face.png",
+      "dance_atlas": "companion/media/moon-circuit-stage.png"
     }
   ],
-  "revision_note": "Owner corrected07 to a sci-fi technical bodysuit, retained08 bikini, requested witch; counts may adjust to preserve USB video headroom."
+  "revision_note": "Miku-FM 1.0. See outfits/manifest.json for source grids in saved order."
 }

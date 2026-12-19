@@ -1,3 +1,7 @@
+# Validation history
+
+The [1.0 review](RELEASE_1_REVIEW.md) has the latest measurements. Entries below refer to their named builds.
+
 ## 0.8 draft: smooth and seen (2026-11-10)
 
 Verified source: `a6ad1ec278cc1c859d442052ea6a4a1f042266f0` on `feature/0.8-smooth-and-seen`, descended from
@@ -132,7 +136,7 @@ exercised. The target expanded-fireworks benchmark produced3 JPEGs with no
 failures and no full-scale audio samples; maximum tile1.419ms, maximum frame
 39.593ms in the emulator. This is not physical USB enumeration or throughput.
 
-See [current handoff](../CLAUDE_HANDOFF.md),
+See [current handoff](../HANDOFF.md),
 [durable snapshot](evidence/NEXTGEN_NATIVE_INTEGRATION_SNAPSHOT.json), and
 [actual screenshots/listening examples](evidence/native-integration/README.md).
 Fresh host tooling requires `python3 -m pip install -r tools/requirements-dev.txt`

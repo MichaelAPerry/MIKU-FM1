@@ -1,6 +1,6 @@
 # Controls
 
-Every control on every page, version 0.9 (in development). How to use them is in the [guide](MANUAL.md).
+Every control on every page, version 1.0. How to use them is in the [guide](MANUAL.md).
 
 Miku-FM is a four-track songwriter with a singer. **HOME** cycles the eleven pages: STAGE, DANCE, SONG, PATTERN, MIXER, GEN, LYRICS, PHRASE, LOOK, LIBRARY, BANK (the page name is on
 the screen). One control map holds everywhere; the tables below list what each control does on each page.
@@ -9,17 +9,17 @@ Everywhere:
 
 | Control | What it does |
 |---|---|
-| **FX / SCL / ENV / LFO** | Pick the current track: VOCAL, CHORDS, BASS, DRUMS (its button LED lights). On STAGE and DANCE they shape the voice instead (below) |
+| **FX / SCL / ENV / LFO** | Pick the current track: VOCAL, CHORDS, BASS, DRUMS (its button LED lights). On STAGE and DANCE they shape the voice instead. LYRICS toggles marks, PHRASE stays on VOCAL, LIBRARY and BANK have their own actions |
 | **Key** (27 keys, F3-G5) | Play the current track's instrument (on STAGE and DANCE always the voice, singing the selected syllable): VOCAL sings, CHORDS plays a note, BASS plays a note, DRUMS: keys 1-6 hit kick, snare, clap, closed hat, open hat, perc. A held second vocal key glides (legato) |
 | **OCT− / OCT+** | Octave for the keys, −2 to +2 (shown on STAGE; not saved) |
-| **PLAY** | Play / stop. STAGE, SONG, MIXER: the song from the cursor row. PATTERN: loop the cursor row |
-| **SEQ** | Stop |
+| **PLAY** | Play / stop. PATTERN and LYRICS loop the cursor row. LIBRARY can load the selected slot. Elsewhere start at the cursor row |
+| **SEQ** | Stop (LIBRARY returns to SONG) |
 | **HOME** | Next page |
 | **SAVE** (tap) | Save the song to the current slot (only while stopped): "SAVED" or "SAVE FAILED" |
 | **SAVE** (hold) | Slot menu, see below |
 | **GLO** | Undo (SONG, PATTERN, LYRICS): up to 8 steps back. GEN: drop the take. BANK: send the user bank (BROWSE) / store the patch (edit pages) |
 
-Keys sound the current track on every page (on STAGE, DANCE and LIBRARY always the voice). On PATTERN they also write the cursor step; on LYRICS they set the note of the cursor syllable.
+Keys sound the current track except when typing on PHRASE (on STAGE, DANCE, LYRICS, PHRASE and LIBRARY always the voice). On PATTERN they also write the cursor step; on LYRICS they set the note of the cursor syllable.
 
 ## STAGE
 
@@ -113,6 +113,7 @@ Four tracks: name, preset, level bar, pan marker, M (mute) and S (solo). The cur
 | PRESETS | Tempo |
 | EDIT | Mute |
 | ARP | Solo |
+| REC | Open BANK to browse and edit DX7 voices |
 
 ## GEN
 
@@ -141,8 +142,8 @@ for other empty slots. The LIBRARY page below loads and saves slots.
 
 Hold **SAVE** (about a third of a second, or turn SELECT while holding it) for the slot menu: **SELECT** picks the slot
 (its song name is shown), then, still holding SAVE, press **FX** to load that slot, **SCL** for a new empty song (one row,
-pattern 1 everywhere), **ENV** to reload the demo. Release SAVE: if you pressed none of those, the song is saved into the slot
-shown. Loading, new and demo replace the song in memory: if it has unsaved changes the first press only says "UNSAVED! AGAIN",
+pattern 1 everywhere), **ENV** to reload the demo. Release SAVE to exit without writing. Use LIBRARY and REC to save to another
+slot. Loading, new and demo replace the song in memory: if it has unsaved changes the first press only says "UNSAVED! AGAIN",
 and the same press again within 3 seconds goes through.
 
 ## At power-on (Dinghy's platform)
@@ -160,7 +161,7 @@ The sung syllables of the vocal pattern in the cursor row, four lines at a time 
 | Control | What it does |
 |---|---|
 | SELECT | Cursor syllable |
-| ALGORITHM | The syllable: REST, HOLD (carry the previous vowel to a new note), then the morae |
+| ALGORITHM | The syllable: REST, HOLD (carry the previous vowel to a new note), then the Japanese morae and the song’s English syllables |
 | Key | Set the note of the cursor syllable (and sing it) |
 | KNOB 1 | Length, 1-16 steps |
 | KNOB 2 | Note, by semitones |
@@ -247,7 +248,7 @@ The DX7 voices of CHORDS and BASS. Opened with HOME or REC on MIXER. SCL and ENV
 | SELECT | Browse silently (FACTORY 10 or USER 32) | Operator OP1-OP6 |
 | ALGORITHM | | Operator OP1-OP6 |
 | PRESETS | Step to the edit pages | Page |
-| EDIT | Step to the edit pages | Next page |
+| EDIT | FACTORY opens edit pages for a loaded DX7 patch. USER renames a voice while stopped (SELECT position, K1 letter, REC store, GLO cancel) | Next page |
 | KNOB 1-4 | | The four fields named on the screen |
 | ARP | Switch FACTORY / USER | OP FREQUENCY: RATIO / FIXED. MODULATION: LFO waveform |
 | REC | Load the voice into the track (second press if it holds an edit) | Back to BROWSE |
@@ -261,5 +262,5 @@ CURVES / TOUCH; the fields are listed in the [guide](MANUAL.md#edit).
 VOICE TO USER n? REC or VOICE TO EDIT? REC: press **REC** within 10 s on any page. Bad data: BAD CHECKSUM, BAD DX7 LENGTH, INVALID VOICE n.
 Imports and stores need the song stopped.
 
-**MIDI in.** Notes (USB or TRS) play the current track like the keys. On a DX7 voice on CHORDS or BASS, CC64 sustains and the wheel bends.
+**MIDI in.** Notes (USB or TRS) play the current track like the keys. CC64 sustains vocals, chords and bass. Pitch bend works on DX7 chords and bass. Use USB for SysEx.
 [Details](DX7_BANK_HANDOFF.md).

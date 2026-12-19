@@ -1,0 +1,16 @@
+# Miku-FM handoff
+
+## 2026-12-19
+
+[1.0](https://github.com/MichaelAPerry/MIKU-FM1/releases/tag/v1.0) · [Notes](docs/RELEASE_1_NOTES.md) · [Review](docs/RELEASE_1_REVIEW.md) · [Recovery](docs/INSTALL.md)
+
+Miku-FM 1.0 was tested in the emulator. It has not been tested on a physical FM-1.
+Back up your data before installing. For USB rescue, hold **OCT−** while switching on. The [physical checks](docs/RELEASE_1_REVIEW.md#7-physical-fm-1-checklist) remain open.
+
+- Keep the 0.9 formats, slot order and flash addresses. All twelve new looks keep their IDs.
+  SUMMER BEAT is index 8. Preserve its covered outfit and the PCL credit.
+- Compact English on a save copy. Hold SAVE exits without writing. LIBRARY and REC save to a chosen slot.
+- Release and sanitizer tests passed 72/72 each. All four native profiles passed. The standard release
+  omits USB video. The image has 49,408 bytes free. The emulator loaded 0.9 songs, looks and a phrase.
+- See [LCD pages](docs/evidence/device-pages-1.0.png), [outfits](docs/evidence/device-scenes/twelve-style-scenes.png)
+  and [art conversion](docs/ART_PROMPTS.md). Older measurements refer to their named builds.

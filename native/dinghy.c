@@ -202,7 +202,7 @@ static uint32_t clip_n,clip_t,anchor,arp_c;
 static int32_t oct;
 static uint32_t library_cursor,dx_cursor,dx_page,dx_op;
 static uint32_t page,trk,crow,cstep,top,playing,ppos,prev_keys,dirty,full,cpu_ms,cpu_pct,last_act,
-    pend,pend_t,pend_arg,menu,menu_slot,sv_t,sv_c,sv_on,toast_until,toast_err,pv_off,u_kind,u_trk,u_pat,u_ms,lk_t0,
+    pend,pend_t,pend_arg,menu,menu_slot,sv_t,sv_on,toast_until,toast_err,pv_off,u_kind,u_trk,u_pat,u_ms,lk_t0,
     face_cur,face_ms,blink_until,next_blink,happy_until;
 static const char *toast_s;
 static uint32_t ed_len[3]={2,8,2},ed_vel=12,ed_mora,ed_q,ed_mode,ed_bf;
@@ -316,7 +316,7 @@ static const char *const tname[NTRK]={"VOCAL","CHORDS","BASS","DRUMS"};
 static const char *const sname[SEC_N]={"","INTRO","VERSE","CHORUS","BRIDGE","OUTRO"};
 static const char *const cqn[10]={"MAJ","MIN","7","MAJ7","MIN7","SUS4","SUS2","DIM","AUG","ADD9"};
 static const char *const cmn[8]={"BLOCK","ARP UP","ARP DN","ARP UD","STRUM","UP 32","DN 32","UD 32"};
-static const char *const dnn[6]={"KICK","SNARE","CLAP","CHAT","OHAT","PERC"};
+static const char *const dnn[6]={"KIK","SNR","CLP","CH","OH","PRC"};
 static const char *const pnm[NTRK][8]={{"VOICE"},{"BELLS","E.PIANO","CHIP ARP","PAD","ORGAN","PLUCK","MARIMBA","CLAV"},{"FM BASS","SUB","CHIP SQ","ACID","SUB DROP","HARD ACID"},{"808","CHIP","PUNCH","DIGITAL"}};
 static const uint8_t kbase[NTRK]={53,41,29,0};     /* key 0 (F3) plays this note (before OCT) */
 static const uint8_t npst[NTRK]={1,CH_NPRESET,BS_NPRESET,DR_NPRESET};
@@ -455,8 +455,9 @@ static void scene_load(uint32_t slot){
     stage_init();face_cur=SF_NEUTRAL;dance_cur=99;
 }
 static void pf_apply(void){uint32_t i;for(i=0;i<NTRK;i++)en.pan[i]=pf.pan[i];}
+static void refresh_editors(void);
 static void after_load(void){
-    crow=cstep=top=0;un_init(&un);u_kind=0;modified=0;take=0;dx_bak_ok=0;
+    crow=cstep=top=0;refresh_editors();un_init(&un);u_kind=0;modified=0;take=0;dx_bak_ok=0;
     en_post(&en,EN_PANIC,0,0,0);
     mk(0x3Fu);full=1;
 }
@@ -483,14 +484,21 @@ static uint32_t slot_name(uint32_t s,char *nm){            /* 1 = a valid song i
     nm[8]=0;
     return 1;
 }
+static uint32_t silence(void){
+    uint32_t t=fm1_ms;
+    if(!en_post(&en,EN_HUSH,0,0,0))return 0;
+    /* An idle activity flag can predate a queued key. Wait for HUSH too. */
+    while((en.qt!=en.qh||en.act) && fm1_ms-t<800u)platform_poll();
+    return en.qt==en.qh&&!en.act;
+}
 static void do_save(uint32_t s){
-    uint32_t ok,n,t=fm1_ms;
+    static Song snapshot;   /* off the stack. Undo and both clipboards still use the live syllable numbers. */
+    uint32_t ok,n;
     if(playing){toast("STOP FIRST",1);return;}
-    en_post(&en,EN_HUSH,0,0,0);                         /* PANIC plus a fast fade and retirement of the DX7 voices: a few ms, not their release tails */
-    while(en.act && fm1_ms-t<800u)platform_poll();      /* erase only when silent (safety net) */
-    if(en.act){toast("TAIL PLAYING - SAVE AGAIN",0);return;}
-    lk();sg_syl_compact(&sg);ulk();                    /* unused English syllables go; a song without English saves as 0.8 did */
-    n=song_encode(&sg,enc,sizeof enc);ok=n && slot_save(s,enc,n)==0;
+    if(!silence()){toast("TAIL PLAYING - SAVE AGAIN",0);return;}
+    snapshot=sg;
+    sg_syl_compact(&snapshot);
+    n=song_encode(&snapshot,enc,sizeof enc);ok=n && slot_save(s,enc,n)==0;
     if(ok){                                             /* the song is on flash from here on: only the look can still fail */
         modified=0;pf.slot=(uint8_t)s;perf_scene_encode(&performance,pf.scene[s]);
         if(settings_save(&pf,sizeof pf)!=0){toast("SONG SAVED - LOOK NOT SAVED",1);return;}
@@ -548,12 +556,6 @@ static void ub_load(void){
     for(h=0;h<2u;h++)if(blob_load(h,ub+h*UB_HALF,UB_HALF))return;
     for(i=0;i<UB_N;i++)if(!dx_patch_valid(ub+i*DXS_VOICE))return;
     ub_ok=1;
-}
-static uint32_t silence(void){                             /* 1 = the audio is quiet and a flash erase may run */
-    uint32_t t=fm1_ms;
-    en_post(&en,EN_HUSH,0,0,0);
-    while(en.act && fm1_ms-t<800u)platform_poll();
-    return !en.act;
 }
 static uint32_t ub_put(uint32_t slot,const uint8_t *v){    /* voice v into user slot (the first one creates the bank from INIT VOICEs); 1 = stored */
     uint8_t old[DXS_VOICE];uint32_t i,had=ub_ok,h;
@@ -657,6 +659,11 @@ static void bank_export(void){                             /* BROWSE + GLO: the 
     n=dxs_build_bulk(ub,0,xbuf+1);xbuf[0]=0xF0u;xbuf[n+1u]=0xF7u;
     {int r=ota_wire_send(xbuf,n+2u);toast(r==0?"USER BANK SENT":"SEND FAILED - NO USB MIDI",r!=0);}
 }
+static const char slot_unsaved[]="UNSAVED! AGAIN",slot_overwrite[]="OVERWRITE? REC AGAIN";
+static void cancel_slot_prompt(void){
+    if(pend && pend<=6u)pend=0;
+    if(toast_s==slot_unsaved||toast_s==slot_overwrite){toast_s=0;mk(0x21u);}
+}
 /* ---- external MIDI in (USB and the TRS jack share Dinghy's ring): notes play the current track like the keys do. mi_own[note]
  * remembers which track started a note, so its note-off goes there even after the page or track changed (like kn_track); bit 7
  * marks a note-off the full command ring refused: it is retried every loop. The wheel and the pedal follow the current track:
@@ -705,7 +712,7 @@ static void midi_service(uint32_t kt){
     midi_controls(kt);
 }
 static void guarded(uint32_t act,uint32_t arg){            /* actions that drop the current song need a second press when it is unsaved */
-    if(modified && !(pend==act && pend_arg==arg && (int32_t)(fm1_ms-pend_t)<0)){pend=act;pend_arg=arg;pend_t=fm1_ms+3000u;toast("UNSAVED! AGAIN",1);return;}
+    if(modified && !(pend==act && pend_arg==arg && (int32_t)(fm1_ms-pend_t)<0)){pend=act;pend_arg=arg;pend_t=fm1_ms+3000u;toast(slot_unsaved,1);return;}
     pend=0;
     if(act==1)do_load(arg);else if(act==2)do_new();
     else if(act==5){stop_wait();lk();sf_load(&sg,arg);ulk();pf.slot=(uint8_t)arg;sp_reset_scene(&pf,arg);scene_load(arg);after_load();modified=1;toast("FACTORY RESTORED",0);}
@@ -912,7 +919,7 @@ static void cell(int32_t x,int32_t y,int32_t w,int32_t h,const char *s,uint16_t 
 static void head(const char *name,const char *l2,uint16_t c2){
     char s[12];
     uint32_t t=fm1_ms;
-    if(toast_s && (int32_t)(t-toast_until)<0)txt(4,0,&FONT_L,toast_s,toast_err?RGB(255,110,110):RGB(249,207,94),0);
+    if(toast_s && (int32_t)(t-toast_until)<0)txt(120,6,&FONT_S,toast_s,toast_err?RGB(255,110,110):RGB(249,207,94),1);
     else{
         ui_badge();txt(30,0,&FONT_L,name,C_WHITE,0);
         s[0]=0;cat(s,page==PG_MIXER?"REC BANK":tname[trk]);txt(236,8,&FONT_S,s,tcol[trk],2);
@@ -1070,18 +1077,22 @@ static int32_t icos(int32_t a){return fv_sin[(a+64)&255];}
 static uint32_t hsh(uint32_t i){i*=2654435761u;return i>>24;}
 static void dial(void){
     int32_t a,m,k,cm=(dial_q+128)>>8;
-    for(a=44;a<=84;a++)cv_rect(120+((150*icos(a))>>15),170-((150*isin(a))>>15),2,2,C_DIMR);   /* the rim (its top, clear of the line below) */
+    for(a=46;a<=82;a++)cv_rect(120+((150*icos(a))>>15),170-((150*isin(a))>>15),2,2,C_DIMR);   /* the rim (its top, clear of the line below) */
     for(k=-3;k<=3;k++){
         int32_t mm=cm+k,ang=(64*256-(mm*256-dial_q)*8+128)>>8,x,y,w;
         const char *ms;
-        char up[6];
+        char up[8];
         uint32_t i;
-        if(ang<45||ang>83)continue;
-        m=wr(mm,MORA_N);ms=mora_str((uint32_t)m);if(!*ms)ms=".";
+        /* LYRICS can select seven English letters. Leave room for the highlight
+           and keep the neighbouring Japanese labels outside its edges. */
+        if(ed_mora>=SG_SYL0){mm=(int32_t)ed_mora+k;ang=64-k*12;}
+        if(ang<46||ang>82)continue;
+        m=wr(mm,MORA_N);ms=mora_str((uint32_t)m);if(!*ms)ms="(A)";
         for(i=0;i<3u;i++){int32_t r=144+(int32_t)i*3;cv_rect(120+((r*icos(ang))>>15),170-((r*isin(ang))>>15),2,2,k?C_DIMR:C_PNK);}   /* tick */
-        x=120+((166*icos(ang))>>15);y=170-((166*isin(ang))>>15);
+        x=120+((166*icos(ang))>>15);y=176-((166*isin(ang))>>15);
         if(!k){
-            for(i=0;i<5u&&ms[i];i++)up[i]=(char)(ms[i]>='a'&&ms[i]<='z'?ms[i]-32:ms[i]);
+            if(ed_mora>=SG_SYL0)ms=vstr(ed_mora);
+            for(i=0;i<sizeof up-1u&&ms[i];i++)up[i]=(char)(ms[i]>='a'&&ms[i]<='z'?ms[i]-32:ms[i]);
             up[i]=0;w=text_w(&FONT_S,up);
             cv_rect(x-w/2-5,y-10,w+10,19,C_PNK);cv_text(x-w/2,y-9,&FONT_S,up,RGB(12,20,40));
         }else{w=text_w(&FONT_S,ms);cv_text(x-w/2,y-9,&FONT_S,ms,k==-1||k==1?RGB(190,200,230):k==-2||k==2?RGB(120,132,170):C_DIMR);}
@@ -1181,8 +1192,8 @@ static void pg_stage(void){
         dial();
         if(toast_s && (int32_t)(fm1_ms-toast_until)<0)txt(120,38,&FONT_S,toast_s,toast_err?RGB(255,110,110):RGB(249,207,94),1);
         else{
-            s[0]=0;cat(s,lgname[sg.vx.lang%VL_N]);cat(s," ");cat(s,chname[sg.vx.chr%VC_N]);
-            txt(120,38,&FONT_S,s,C_TEL,1);
+            s[0]=0;cat(s,sg.vx.lang==VL_JP?"JP":lgname[sg.vx.lang%VL_N]);cat(s," ");cat(s,chname[sg.vx.chr%VC_N]);
+            txt(68,38,&FONT_S,s,C_TEL,0);
             cv_text(4,38,&FONT_S,bkname[bank],RGB(150,160,190));
             s[0]=0;catn(s,sg.bpm);cat(s," ");catn(s,cpu_pct);cat(s,"%");
             cv_text(236-text_w(&FONT_S,s),38,&FONT_S,s,RGB(249,207,94));
@@ -1265,13 +1276,13 @@ static void pg_gen(uint32_t b){
     if(b>0u)ui_panel(2,(int32_t)b*48,236,47,b==1u);
     if(b==1u){
         txt(4,52,&FONT_S,"STYLE  K1",RGB(100,110,140),0);
-        txt(4,66,&FONT_L,native_gen_style(),UI_BLUE,0);
+        txt(4,71,&FONT_S,native_gen_style(),UI_BLUE,0);
         txt(236,52,&FONT_S,"KEY K2  K3",RGB(100,110,140),2);
         s[0]=0;cat(s,kn12[gcf.key%12u]);cat(s,gcf.scale?" MIN":" MAJ");
-        txt(236,66,&FONT_L,s,RGB(249,207,94),2);
+        txt(236,71,&FONT_S,s,RGB(249,207,94),2);
     }else if(b==2u){
         txt(4,100,&FONT_S,gen_edit?"EDIT+K2 ENERGY K3 COMPLEX":"SEED K4   EDIT+K2/K3 SHAPE",RGB(100,110,140),0);
-        s[0]=0;if(gen_edit){cat(s,"E");catn(s,gen_energy);cat(s," C");catn(s,gen_complexity);}else catn(s,gcf.seed);txt(4,114,&FONT_L,s,C_WHITE,0);
+        s[0]=0;if(gen_edit){cat(s,"E");catn(s,gen_energy);cat(s," C");catn(s,gen_complexity);}else catn(s,gcf.seed);txt(4,119,&FONT_S,s,C_WHITE,0);
         s[0]=0;cat(s,"BPM ");catn(s,sg.bpm);txt(236,124,&FONT_S,s,RGB(249,207,94),2);
     }else if(b==3u){
         txt(4,146,&FONT_S,"PRESS TRACK AGAIN: LOCK",RGB(100,110,140),0);
@@ -1289,20 +1300,19 @@ static void pg_gen(uint32_t b){
     }
 }
 static void pg_dance(void){
-    char s[14]="BPM ",r1[16],up[6];
+    char s[14]="BPM ",r1[16],up[8];
     const char *ms="";
-    uint32_t i,r=shown_row(),x=playing?(ppos&255u):cstep,vp=r<sg.nrows?sg.row[r].pat[0]:ROW_OFF;
+    uint32_t i,r=shown_row();
     if(en.act&1u)ms=vstr(en.mora);
-    else if(!playing && vp<NPAT && sg.pat[0][vp][x].v[0])ms=vstr(sg.pat[0][vp][x].v[2]);
-    for(i=0;i<5u&&ms[i];i++)up[i]=(char)(ms[i]-32);
+    for(i=0;i<sizeof up-1u&&ms[i];i++)up[i]=(char)(ms[i]>='a'&&ms[i]<='z'?ms[i]-32:ms[i]);
     up[i]=0;
     num(s+4,sg.bpm);
     r1[0]=0;cat(r1,"R");catn(r1,r+1u);cat(r1," ");cat(r1,r<sg.nrows?sname[sg.row[r].sect]:"");
     cv_begin(240,26,BG);ui_panel(1,0,238,26,0);
     if(toast_s && (int32_t)(fm1_ms-toast_until)<0)txt(120,4,&FONT_S,toast_s,toast_err?RGB(255,110,110):RGB(249,207,94),1);
     else{
-        cv_text(4,4,&FONT_S,playing?r1:"EDIT: LOOKS",RGB(150,160,190));
-        cv_text(120-text_w(&FONT_S,playing?up:"ARP SONGS")/2,4,&FONT_S,playing?up:"ARP SONGS",C_WHITE);
+        cv_text(4,4,&FONT_S,playing?r1:"EDIT LOOK",RGB(150,160,190));
+        cv_text(playing?102:88,4,&FONT_S,playing?up:"ARP SONGS",C_WHITE);
         cv_text(236-text_w(&FONT_S,s),4,&FONT_S,s,RGB(249,207,94));
     }
     ui_rim(0,26);cv_blit(0,214);
@@ -1312,6 +1322,15 @@ static void pg_dance(void){
 #include "visuals_ui.inc"
 #include "library_ui.inc"
 #include "bank_ui.inc"
+/* English references belong to a particular song. Keep portable Japanese clips. */
+static void refresh_editors(void){
+    uint32_t i;
+    if(ed_mora>=SG_SYL0)ed_mora=0;
+    if(clip_t==TR_VOCAL)for(i=0;i<clip_n;i++)if(clip[i].v[SV_MORA]>=SG_SYL0)clip_n=0;
+    for(i=0;i<lyric_clip_count;i++)if(lyric_clip[i].mora>=SG_SYL0)lyric_clip_count=0;
+    if(page==PG_LYRICS)lyric_load();
+    if(page==PG_BANK){bank_naming=0;bank_sync();}
+}
 
 static void redraw(void){
     uint32_t b;
@@ -1336,7 +1355,7 @@ static void redraw(void){
         dirty&=~(1u<<b);
         band_begin(b);
         if(page==PG_SONG)pg_song(b);else if(page==PG_PATTERN)pg_pattern(b);else if(page==PG_GEN)pg_gen(b);else if(page==PG_LYRICS)pg_lyrics(b);else if(page==PG_PHRASE)pg_phrase(b);else if(page==PG_VISUALS)pg_visuals(b);else if(page==PG_LIBRARY)pg_library(b);else if(page==PG_BANK)pg_bank(b);else pg_mixer(b);
-        if(!b&&(page==PG_LIBRARY||page==PG_LYRICS||page==PG_PHRASE||page==PG_VISUALS||page==PG_BANK)&&toast_s&&(int32_t)(fm1_ms-toast_until)<0){cv_rect(0,0,240,24,BG);txt(120,4,&FONT_S,toast_s,toast_err?RGB(255,110,110):RGB(249,207,94),1);}
+        if(!b&&(page==PG_LIBRARY||page==PG_VISUALS||page==PG_BANK)&&toast_s&&(int32_t)(fm1_ms-toast_until)<0){cv_rect(0,0,240,29,BG);txt(120,6,&FONT_S,toast_s,toast_err?RGB(255,110,110):RGB(249,207,94),1);}
         ui_rim(0,240);band_end(b);
         return;                                            /* one band per pass: the main loop polls between */
     }
@@ -1361,17 +1380,27 @@ static void menu_draw(void){
         txt(120,150,&FONT_S,"FX LOAD   SCL NEW",C_WHITE,1);
         txt(120,174,&FONT_S,"ENV DEMO",C_WHITE,1);
         txt(120,192,&FONT_S,modified?"UNSAVED CHANGES":"",UI_PINK,1);
-        txt(120,218,&FONT_S,"RELEASE SAVE: SAVE HERE",UI_BLUE,1);
+        txt(120,218,&FONT_S,toast_s&&(int32_t)(fm1_ms-toast_until)<0?toast_s:"RELEASE SAVE TO EXIT",UI_BLUE,1);
         ui_rim(0,240);band_end(b);
     }
 }
+static uint32_t key_retry;
 static void keys_release(uint32_t up,uint32_t held){
     uint32_t t,k;
-    for(k=0;k<27u;k++)if((up&(1u<<k))&&kn_track[k]==TR_CHORDS)en_post(&en,EN_OFF,TR_CHORDS,kn[k],0);
+    up|=key_retry;key_retry=0;
+    for(k=0;k<27u;k++)if((up&(1u<<k))&&kn_track[k]==TR_CHORDS&&!en_post(&en,EN_OFF,TR_CHORDS,kn[k],0))key_retry|=1u<<k;
     for(t=TR_VOCAL;t<=TR_BASS;t+=2u){uint32_t released=0,remain=0;
         for(k=0;k<27u;k++)if(kn_track[k]==t){released|=up&(1u<<k);remain|=held&(1u<<k);}
-        if(released&&!remain)en_post(&en,EN_OFF,t,0,0);
+        if(!released||remain)continue;
+        for(k=0;k<128u;k++)if((mi_own[k]&0x87u)==t+1u)break;
+        if(k==128u&&!en_post(&en,EN_OFF,t,0,0))key_retry|=released;
     }
+}
+static void menu_keys(uint32_t keys){
+    /* No attacks in the menu. Keep servicing releases from before SAVE. */
+    for(uint32_t k=0;k<27u;k++)if((keys&~prev_keys&~key_retry)>>k&1u)kn_track[k]=0xffu;
+    keys_release(prev_keys&~keys,keys&~key_retry);
+    prev_keys=keys&~key_retry;
 }
 static void app_main(void){
     uint32_t i;
@@ -1406,26 +1435,27 @@ static void app_main(void){
         keys=fm1_in.notes;down=keys&~prev_keys;
         /* SAVE: tap = save to the slot; held = the slot menu (SELECT: slot, FX load, SCL new, ENV demo) */
         sh=(fm1_in.buttons>>BTN_SAVE)&1u;
-        if((sh||(b&(1u<<BTN_SAVE))) && !sv_on){sv_on=1;sv_t=now;sv_c=0;menu_slot=pf.slot;}   /* (own state: a bounce must not restart it) */
+        if((sh||(b&(1u<<BTN_SAVE))) && !sv_on){sv_on=1;sv_t=now;menu_slot=pf.slot;}   /* (own state: a bounce must not restart it) */
         if(sh){
-            if(!menu && (now-sv_t>=350u || dS || dP || (b&((1u<<BTN_FX)|(1u<<BTN_SEL)|(1u<<BTN_ENV))))){menu=1;sv_c=1;menu_draw();}
+            if(!menu && (now-sv_t>=350u || dS || dP || (b&((1u<<BTN_FX)|(1u<<BTN_SEL)|(1u<<BTN_ENV))))){cancel_slot_prompt();menu=1;menu_draw();}
             if(menu){
-                if(dS||dP){menu_slot=(uint32_t)wr((int32_t)menu_slot+dS+dP,(int32_t)NSLOT);menu_draw();}
+                if(toast_s&&(int32_t)(now-toast_until)>=0){toast_s=0;menu_draw();}
+                if(dS||dP){cancel_slot_prompt();menu_slot=(uint32_t)wr((int32_t)menu_slot+dS+dP,(int32_t)NSLOT);menu_draw();}
                 if(b&(1u<<BTN_FX)){guarded(1,menu_slot);menu_draw();}
                 if(b&(1u<<BTN_SEL)){guarded(2,0);menu_draw();}
                 if(b&(1u<<BTN_ENV)){guarded(3,0);menu_draw();}
             }
-            prev_keys=keys;
+            menu_keys(keys);
             continue;
         }
         if(sv_on){
             sv_on=0;
-            if(!sv_c)do_save(menu_slot);
+            if(!menu)do_save(menu_slot);else cancel_slot_prompt();
             menu=0;full=1;mk(0x3Fu);
-            prev_keys=keys;
+            menu_keys(keys);
             continue;
         }
-        if(b&(1u<<BTN_HOME)){if(page==PG_GEN){take=0;gen_edit=0;}bank_naming=0;page=page+1u<PG_N?page+1u:0;if(page==PG_LYRICS){trk=TR_VOCAL;lyric_load();}if(page==PG_PHRASE){trk=TR_VOCAL;ph_editing=0;ph_load(ph_idx);}if(page==PG_LIBRARY)library_cursor=pf.slot;if(page==PG_BANK){if(trk!=1&&trk!=2)trk=1;bank_sync();}full=1;mk(0x3Fu);bank_leds();}
+        if(b&(1u<<BTN_HOME)){cancel_slot_prompt();if(page==PG_GEN){take=0;gen_edit=0;}bank_naming=0;page=page+1u<PG_N?page+1u:0;if(page==PG_LYRICS){trk=TR_VOCAL;lyric_load();}if(page==PG_PHRASE){trk=TR_VOCAL;ph_editing=0;ph_load(ph_idx);}if(page==PG_LIBRARY)library_cursor=pf.slot;if(page==PG_BANK){if(trk!=1&&trk!=2)trk=1;bank_sync();}full=1;mk(0x3Fu);bank_leds();}
         for(tb=0;tb<4u;tb++){
             uint32_t bit=1u<<(BTN_FX+tb),held=(fm1_in.buttons&bit)!=0;
             if(page<=PG_DANCE){
@@ -1451,7 +1481,7 @@ static void app_main(void){
                 mk(0x1fu);
             }
             else if(page==PG_BANK&&(b&bit)){if(tb==1u||tb==2u){trk=tb;bank_sync();mk(0x1fu);}else toast("DX7: SCL CHORDS ENV BASS",0);}
-            else if(b&bit){lp_on[tb]=0;if(page==PG_GEN && tb==trk)gcf.lock^=(uint8_t)(1u<<tb);trk=tb;mk(0x3Fu);}
+            else if(page!=PG_PHRASE&&(b&bit)){lp_on[tb]=0;if(page==PG_GEN && tb==trk)gcf.lock^=(uint8_t)(1u<<tb);trk=tb;mk(0x3Fu);}
         }
         bank_leds();
         if(b&(1u<<BTN_OCT_UP) && oct<2){oct++;mk(0x21u);}
@@ -1460,7 +1490,7 @@ static void app_main(void){
             if(page==PG_LIBRARY&&library_cursor!=pf.slot){guarded(1,library_cursor);if(pf.slot==library_cursor&&!modified){playing=0;do_play();}}
             else do_play();
         }
-        if(b&(1u<<BTN_SEQ)){if(page==PG_LIBRARY){page=PG_SONG;full=1;mk(0x1fu);}else stop_play();}
+        if(b&(1u<<BTN_SEQ)){if(page==PG_LIBRARY){cancel_slot_prompt();page=PG_SONG;full=1;mk(0x1fu);}else stop_play();}
         if((b&(1u<<BTN_GLO))&&page==PG_PHRASE){if(ph_editing){ph_editing=0;toast("NOT STORED",0);mk(0x1Fu);}else do_undo();b&=~(1u<<BTN_GLO);}
         if(b&(1u<<BTN_GLO)){if(page==PG_SONG||page==PG_PATTERN||page==PG_LYRICS){do_undo();if(page==PG_LYRICS)lyric_load();}else if(page==PG_GEN)gen_drop();else if(page==PG_BANK){if(bank_naming)bank_naming=0;else if(dx_page)st_start();else bank_export();mk(0x1fu);}}
         if(b&(1u<<BTN_ARP)){if(page==PG_BANK&&bank_naming){bank_naming=0;}else if(page==PG_BANK&&!dx_page){if(dx_src)dx_src=0;else if(ub_ok)dx_src=1;else toast("NO USER BANK - SEND DX7 SYSEX",1);mk(0x1fu);}else if(page==PG_BANK){uint32_t r;lk();r=db_toggle(&sg,trk,dx_op,dx_page);ulk();if(r){modified=1;mk(0x1fu);}}if(page==PG_STAGE||page==PG_DANCE){page=PG_LIBRARY;library_cursor=pf.slot;full=1;mk(0x3fu);}anchor=cstep;arp_c=0;if(page==PG_SONG && sg.nrows && sg.nrows<NROW){u_pushrows();lk();sg_row_dup(&sg,(int)crow);ulk();crow++;modified=1;mk(0x1Fu);}
@@ -1479,7 +1509,8 @@ static void app_main(void){
                 else if(sg.trk[trk].preset<SG_DX7_CUSTOM||dx_confirm(0x80u|(trk<<8)|dx_cursor)){dx_factory(trk,dx_cursor);modified=1;toast("DX7 LOADED - KEYS TRY",0);}
             }else dx_page=0;mk(0x1fu);}
             else if(page==PG_LIBRARY){
-                char nm[9];if(library_cursor!=pf.slot&&slot_name(library_cursor,nm)&&!(pend==4u&&pend_arg==library_cursor&&(int32_t)(now-pend_t)<0)){pend=4;pend_arg=library_cursor;pend_t=now+3000u;toast("OVERWRITE? REC AGAIN",1);}
+                char nm[9];if(playing){cancel_slot_prompt();toast("STOP FIRST",1);}
+                else if(library_cursor!=pf.slot&&slot_name(library_cursor,nm)&&!(pend==4u&&pend_arg==library_cursor&&(int32_t)(now-pend_t)<0)){pend=4;pend_arg=library_cursor;pend_t=now+3000u;toast(slot_overwrite,1);}
                 else{pend=0;do_save(library_cursor);}mk(0x1fu);
             }else if(page==PG_VISUALS){performance.effect_epoch=now;toast("EFFECT TRIGGERED",0);}
             else if(page==PG_PATTERN){
@@ -1581,7 +1612,7 @@ static void app_main(void){
             }else{
                 if(dS){ph_load((uint32_t)wr((int32_t)ph_idx+dS,PH_N));}
                 if(dA&&ph_ok&&ph_cur.n){ph_pos=(uint32_t)wr((int32_t)ph_pos+dA,ph_cur.n);mk(0x1Eu);}
-                if(dK[3]&&sg.nrows){crow=(uint32_t)cl((int32_t)crow+dK[3],0,(int32_t)sg.nrows-1);mk(0x10u);toast(crow<sg.nrows?"PLACE FROM THIS ROW":"",0);}
+                if(dK[3]&&sg.nrows){crow=(uint32_t)cl((int32_t)crow+dK[3],0,(int32_t)sg.nrows-1);mk(1u);}
             }
             if(dP){tweak(&sg.bpm,dP,40,240);if(playing)en_post(&en,EN_BPM,sg.bpm,0,0);mk(1u);}
         }else if(page==PG_LYRICS){
@@ -1610,7 +1641,7 @@ static void app_main(void){
                 }
             }
         }else if(page==PG_LIBRARY){
-            if(dS||dP){library_cursor=(uint32_t)wr((int32_t)library_cursor+dS+dP,NSLOT);mk(0x1fu);}
+            if(dS||dP){cancel_slot_prompt();library_cursor=(uint32_t)wr((int32_t)library_cursor+dS+dP,NSLOT);mk(0x1fu);}
         }else if(page==PG_VISUALS){
             if(dS){perf_style(&performance,(uint32_t)wr((int32_t)performance.outfit+dS,WD_OUTFIT_N));stage_init();face_cur=SF_NEUTRAL;dance_cur=99;}
             if(dP)performance.palette=(uint8_t)wr((int32_t)performance.palette+dP,PERF_PALETTE_N);
@@ -1653,6 +1684,8 @@ static void app_main(void){
         }
         /* keys: always sound the current track's instrument; on PATTERN they also write the cursor step */
         kt=page<=PG_DANCE||page==PG_LIBRARY?TR_VOCAL:trk;                    /* the voice's home: keys sing */
+        if(key_retry)keys_release(0,prev_keys&keys);
+        down&=~key_retry;
         if(down){
             uint32_t k;
             for(k=0;k<27u;k++)if(down&(1u<<k)){
@@ -1660,22 +1693,23 @@ static void app_main(void){
                 kn[k]=(uint8_t)n;kn_track[k]=(uint8_t)kt;
                 if(page==PG_PHRASE&&ph_editing){ph_key_type(k);kn_track[k]=0xFFu;continue;}   /* typing: no sound */
                 if(kt==TR_DRUMS){if(k<6u)en_post(&en,EN_ON,kt,k,0);else if(k<12u)en_post(&en,EN_ON,kt,k-6u,0);}
-                else en_post(&en,EN_ON,kt,(uint32_t)n,vmora(kt));
+                else if(!en_post(&en,EN_ON,kt,(uint32_t)n,vmora(kt)))kn_track[k]=0xffu;
                 if(page==PG_PATTERN)kwrite(k,(uint32_t)n);else if(page==PG_LYRICS)lyric_key((uint32_t)n);
             }
             pv_off=0;
         }
         if(prev_keys&~keys)keys_release(prev_keys&~keys,keys);
-        prev_keys=keys;
+        prev_keys=keys&~key_retry;
         midi_service(kt);
         if(pv_off && (int32_t)(now-pv_off)>=0){pv_off=0;if(!keys)en_post(&en,EN_OFF,0,0,0);}
         /* what the engine tells us */
         if(ppos!=oldpos||playing!=(oldpos>>16&1u)){
             if(page==PG_STAGE||page==PG_DANCE)mk(0x20u);
-            else if(page==PG_LIBRARY)mk(1u);
+            else if(page==PG_LIBRARY||page==PG_VISUALS||page==PG_PHRASE){
+                if(playing!=(oldpos>>16&1u))mk(page==PG_LIBRARY?1u:page==PG_VISUALS?8u:16u);
+            }
             else if(page==PG_SONG)mk(0x1Eu);
-            else if(page==PG_PATTERN && (ppos>>8&255u)==crow)mk(0x0Eu);
-            else if(page==PG_PATTERN)mk(1u);
+            else if(page==PG_PATTERN && ((ppos>>8&255u)==crow||(oldpos>>8&255u)==crow))mk(0x0Eu);
         }
         if(en.act!=last_act){last_act=en.act;if(page==PG_STAGE||page==PG_DANCE)mk(0x20u);}
         if(st_on&&!st_pending(now))mk(0x1fu);

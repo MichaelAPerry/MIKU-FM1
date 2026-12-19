@@ -16,6 +16,7 @@ from video_bench_report import memory
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--ten-pages",action="store_true",help="firmware before PHRASE (through 0.8)")
     p.add_argument('--emu',type=Path,required=True)
     p.add_argument('--package',type=Path,required=True)
     p.add_argument('--symbols',type=Path,required=True)
@@ -35,7 +36,7 @@ def main():
         addresses[name]=int(m[1],16)
     # Generate HYPERPOP (both DX7 tracks), keep, return to STAGE/DANCE, PLAY.
     events=[f'{2000+500*i}:HOME' for i in range(5)]
-    events+=['4500:REC','5000:EDIT']+[f'{5500+500*i}:HOME' for i in range(5)]
+    events+=['4500:REC','5000:EDIT']+[f'{5500+400*i}:HOME' for i in range(5 if a.ten_pages else 6)]
     if a.page=='dance':events+=['8000:HOME']
     events+=['8500:PLAY']
     env=os.environ.copy();env['FM1_LCD_TIMED']='1'

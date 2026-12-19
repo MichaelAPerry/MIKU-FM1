@@ -36,33 +36,32 @@ CREDIT_JA = (
 # Review windows (left, top, right, bottom; exclusive) isolate mouth changes
 # from the eye, cheek and collar changes in the same dirty rectangles.
 WINDOWS = {
-    'original': (38, 56, 55, 66),
-    'encore': (40, 49, 53, 58),
-    'off-duty': (38, 50, 52, 59),
-    'retro-wave': (40, 49, 54, 59),
-    'prism': (40, 49, 53, 58),
-    'neon-punk': (39, 53, 53, 63),
-    'city-beat': (40, 53, 52, 61),
-    'signal-suit': (39, 49, 52, 57),
-    'summer-beat': (40, 52, 51, 60),
-    'snow-glow': (39, 51, 51, 59),
-    'festival': (39, 53, 52, 61),
-    'moon-circuit': (39, 53, 51, 61),
+    'original': (40, 55, 50, 61),
+    'encore': (40, 57, 50, 63),
+    'off-duty': (40, 54, 50, 60),
+    'retro-wave': (40, 53, 50, 59),
+    'prism': (40, 52, 50, 58),
+    'neon-punk': (40, 54, 50, 60),
+    'city-beat': (40, 50, 50, 56),
+    'signal-suit': (40, 54, 50, 60),
+    'summer-beat': (40, 50, 50, 56),
+    'snow-glow': (40, 56, 50, 62),
+    'festival': (40, 51, 50, 57),
+    'moon-circuit': (40, 57, 50, 63),
 }
 
-# Neutral, A, I, U, E, O, N cutouts within the original search window.
-ORIGINAL_CUTOUTS = (
-    (43, 61, 48, 62), (41, 56, 50, 66), (39, 57, 52, 63),
-    (43, 59, 48, 63), (40, 58, 52, 64), (42, 56, 51, 66), (39, 59, 54, 62),
-)
+# Transparent margins keep the LCD dirty rectangle at its original size.
+WIDTH, HEIGHT = 17, 10
+CENTER = (8, 5)
 
 
-def portraits():
+def portraits(manifest=None):
     """Rebuild source portraits in firmware registry order."""
     ui = HEADER.parent
     registry = (ui / 'wardrobe_sprites.h').read_text().split('WD_OUTFITS[WD_OUTFIT_N] = {', 1)[1]
-    entries = dict((entry['id'], entry) for entry in
-                   json.loads((OUTFITS / 'manifest.json').read_text())['outfits'])
+    if manifest is None:
+        manifest = json.loads((OUTFITS / 'manifest.json').read_text())
+    entries = {entry['id']: entry for entry in manifest['outfits']}
     # The source portraits still have the vowel art used to design the overlay.
     for slug, label in re.findall(
             r'\{ "([^"]+)", "([^"]+)", &\w+, &\w+, \w+, \w+, \w+, [01] \}', registry):
@@ -88,6 +87,8 @@ def locate(slug, frames):
     # The window can contain chin shading. Keep neutral ink only near the
     # vowel center, with the rest position inferred from U for blank faces.
     u_y, u_x = np.where((crops[2] != skin) & (crops[2] != neutral))
+    if not len(u_x):
+        raise ValueError(f"{slug}: cannot locate U mouth in search window")
     cx, cy = round(float(np.median(u_x))), round(float(np.median(u_y)))
     yy, xx = np.indices(neutral.shape)
     ink = ((neutral != skin) & changed & (abs(xx - cx) <= 4) & (abs(yy - cy) <= 2))
@@ -98,11 +99,6 @@ def locate(slug, frames):
     # all transparent overlay pixels retain the outfit's own palette.
     clean[y0:y1, x0:x1][ink] = skin
     mouth_changes = (crops != neutral) & (crops != skin)
-    if slug == 'original':
-        keep = np.zeros_like(mouth_changes)
-        for mask, (left, top, right, bottom) in zip(keep, ORIGINAL_CUTOUTS[1:]):
-            mask[top-y0:bottom-y0, left-x0:right-x0] = True
-        mouth_changes &= keep
     diff = np.any(mouth_changes, axis=0) | ink
     dy, dx = np.where(diff)
     box = (x0 + int(dx.min()), y0 + int(dy.min()), int(np.ptp(dx)) + 1, int(np.ptp(dy)) + 1)
@@ -116,71 +112,33 @@ def stamp(frame, x, y, rows, colors):
 
 
 def make_frames(frames, skin):
-    x0, y0, x1, y1 = WINDOWS['original']
-    indices = [0, *FRAME_IDS]
-    # Tight source cutouts keep cheek and jaw pixels out of the overlay.
-    crops = np.zeros((len(indices), y1-y0, x1-x0), np.uint8)
-    for dest, fi, (left, top, right, bottom) in zip(crops, indices, ORIGINAL_CUTOUTS):
-        crop = frames[fi, top:bottom, left:right]
-        dest[top-y0:bottom-y0, left-x0:right-x0] = np.where(crop == skin, 0, crop)
-    rest, ah, ee, uh, eh, oh, mbp = crops
-    # Remove repeated interior rows so the open mouths clear shorter chins.
-    for vowel in (ah, oh):
-        vowel[3:8] = vowel[5:10]
-        vowel[8:] = 0
-    ee[6, 2] = 0  # A lower corner pixel overhangs the narrowest chins.
-    # Keep the source navy, mauve, lip pink and tooth highlights.
-    colors = {'.': 0, '#': 1, 's': 5, 'd': 7, 'p': 10, 'm': 11, 't': 15}
-    # Straighten N's two lobes for the pressed-lip closure.
-    closure = {role: colors[role] for role in ".#sm"}
-    if any(color not in mbp for color in closure.values()):
-        raise ValueError("Source N no longer has the pressed-lip shades")
-    mbp[:] = 0
-    stamp(mbp, 3, 4, ['.s####s.', 's######s', '..smm...'], closure)
+    """Trace the ORIGINAL vowels at LCD resolution and fit the smaller chins.
 
-    # FV uses the tooth row from I, with E's lip pink along the lower edge.
-    fv = ee.copy()
-    stamp(fv, 1, 1, [
-        '..s########s..',
-        '.#mtttttttm#..',
-        '.#mtttttttm#..',
-        '..#ppppppp#...',
-        '...s#####s....',
-        '..............',
-    ], colors)
-
-    # TH uses E's open contour with a short tongue through the teeth.
-    th = eh.copy()
-    stamp(th, 2, 2, [
-        '.s########s..',
-        '#ttttttttt#..',
-        '#ttsppsttt#..',
-        '.##pppp###...',
-        '...spps......',
-        '....ss.......',
-    ], colors)
-
-    # OO pinches O inward. U retains its flat, soft opening.
-    oo = np.zeros_like(oh)
-    stamp(oo, 5, 3, ['..ss..', '.####.', '##pp##', '#spps#', '.####.', '..ss..'], colors)
-
-    # L keeps A's open jaw with a tongue reaching toward the palate.
-    tongue_l = ah.copy()
-    stamp(tongue_l, 3, 0, [
-        '.s######s.',
-        '#tt#pp#tt#',
-        '#m#ppps#m#',
-        '###ppps###',
-        '#sspppss#.',
-        '.#ppppp#..',
-        '.s#ppp#s..',
-        '..s###s...',
-    ], colors)
-
-    # R widens U and lifts the two corners around a dark center.
-    r = np.zeros_like(uh)
-    stamp(r, 3, 3, ['...ssss...', '..######..', '.#s####s#.', '..#pppp#..', '...ssss...'], colors)
-    return np.asarray([rest, mbp, fv, th, ee, eh, ah, oh, oo, uh, tongue_l, r])
+    Palette roles are indices in the new ORIGINAL portrait. Retain a dark
+    contour around teeth and tongue even against the palest skin tone.
+    """
+    colors = {'.': 0, '#': 1, 's': 4, 'p': 10, 't': 15, 'd': 8}
+    if skin in colors.values() or any(i not in frames for i in colors.values()):
+        raise ValueError('Check ORIGINAL palette roles')
+    shapes = {
+        'REST': ['ss..ss'],
+        'MBP': ['s#####s', '..sss..'],
+        'FV': ['.s#####s.', '#ttttttt#', '.sppppps.', '..sssss..'],
+        'TH': ['.s#####s.', '#ttttttt#', '#tspdpst#', '.sspppss.', '...sss...'],
+        'EE': ['.s######s.', '#tttttttt#', '.stttttts.', '..ssssss..'],
+        'EH': ['s#######s', '#ttttttt#', '#ddddddd#', '.sppppps.', '..sssss..'],
+        'AH': ['.s#####s.', '#ttttttt#', '#ddddddd#', '#ddpppdd#', '.sppppps.', '..sssss..'],
+        'OH': ['..sss..', '.s###s.', '#ddddd#', '#dpppd#', '.sppps.', '..sss..'],
+        'OO': ['.sss.', 's###s', 's#p#s', 's###s', '.sss.'],
+        'UH': ['.ss.', 'sdds', 'spps', '.ss.'],
+        'L': ['.s#####s.', '#ttppptt#', '#ddpppdd#', '#ddpppdd#', '.sppppps.', '..sssss..'],
+        'R': ['..sssss..', '.s#####s.', 's##ddd##s', '.sspppss.', '...sss...'],
+    }
+    result = np.zeros((len(VISEMES), HEIGHT, WIDTH), np.uint8)
+    for dest, name in zip(result, VISEMES):
+        rows = shapes[name]
+        stamp(dest, CENTER[0] - len(rows[0])//2, CENTER[1] - len(rows)//2, rows, colors)
+    return result
 
 
 def save_png(image, path):
@@ -195,7 +153,9 @@ def source_sheet(frames, rgb):
     cell = 8*w + 8
     margin = 28
     sheet = Image.new('P', (margin + cell * len(VISEMES), 8*h + 71))
-    label = rgb.index(singer.from565(singer.to565((101, 119, 147))))
+    # Keep the preview lettering independent of the firmware palette.
+    label = len(rgb)
+    rgb = [*rgb, (101, 119, 147)]
     sheet.putpalette([component for color in rgb for component in color])
     sheet.info['transparency'] = 0
     draw = ImageDraw.Draw(sheet)
@@ -257,9 +217,9 @@ def approval_sheet(portrait_rows, frames, mouth_rgb):
     return sheet
 
 
-def generate():
+def build(manifest=None):
     located = []
-    for slug, label, faces, palette, expression in portraits():
+    for slug, label, faces, palette, expression in portraits(manifest):
         clean, skin, rest, box = locate(slug, faces)
         located.append((slug, label, faces, palette, expression, clean, skin, rest, box))
     original = located[0]
@@ -270,7 +230,7 @@ def generate():
     h, w = frames.shape[1:]
     footprint = np.any(frames != 0, axis=0)
     reference_x, reference_y = original[7]
-    x0, y0, _, _ = WINDOWS['original']
+    x0, y0 = reference_x - CENTER[0], reference_y - CENTER[1]
     anchors, clean_pixels, clean_offsets, rows = [], [], [0], []
     print(f'Shared mouth box: {w}x{h}; original top-left ({x0}, {y0})')
     for slug, label, faces, pal, expression, clean, skin, rest, box in located:
@@ -292,7 +252,6 @@ def generate():
               f'offset ({x-x0:+}, {y-y0:+}), neutral lip pixels {len(erase_x)}')
 
     atlas, stats = wardrobe.atlas_text('MOUTH_ATLAS', frames)
-    sheet = source_sheet(frames, [singer.from565(p) for p in palette])
     size = stats['data_bytes'] + 2*len(palette) + len(anchors) + len(clean_pixels) + len(clean_offsets) + 24
     if w*h > 256 or clean_offsets[-1] > 255:
         raise ValueError('Neutral lip removal table exceeds 8-bit limits')
@@ -326,6 +285,12 @@ def generate():
     header += compact.array('MOUTH_CLEAN_OFFSETS', 'uint8_t', clean_offsets)
     header += compact.array('MOUTH_CLEAN_PIXELS', 'uint8_t', clean_pixels)
     header += '#endif\n'
+    return header, size, stats, frames, palette, rows
+
+
+def generate():
+    header, size, stats, frames, palette, rows = build()
+    sheet = source_sheet(frames, [singer.from565(p) for p in palette])
     save_png(sheet, SOURCE_PNG)
     save_png(approval_sheet(rows, frames, np.array([singer.from565(p) for p in palette], np.uint8)), APPROVAL_PNG)
     HEADER.write_text(header)

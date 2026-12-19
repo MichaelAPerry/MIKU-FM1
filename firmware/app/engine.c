@@ -55,7 +55,7 @@ void en_init(Engine *e, const Song *g) {
     sq_init(&e->sq); fv_init(&e->fv); fv_init(&e->fv2); ch_init(&e->ch); bs_init(&e->bs); dr_init(&e->dr); vx_init();
     dx_init(&e->dx[0],4);dx_init(&e->dx[1],1);e->dx_crc[0]=sg_crc32(g->dx7[0],128);e->dx_crc[1]=sg_crc32(g->dx7[1],128);e->dx_loaded[0]=e->dx_loaded[1]=0;
     e->fv2.rng = 0x2545F491u;                       /* the harmony voice drifts on its own */
-    e->clk = e->bw = 0; e->vqn = 0; e->bdon = 0; e->vid = e->vcur = 0;
+    e->clk = e->bw = 0; e->vqn = 0; e->bdon = 0; e->vid = e->vcur = 0; e->eng = e->qmora = 0;
     for(t=0;t<3u;t++){e->pedal[t]=0;for(uint32_t j=0;j<16u;j++)e->deferred[t][j]=0;}
     e->arate = 50; e->bt = 0; e->rng = 0x6D2B79F5u; e->vnote = 60; e->vvel = 110; e->vmora = 0;
     e->fv.vib_rate = 55; e->fv.vib_delay = 200;
@@ -165,6 +165,12 @@ static void command(Engine *e, uint32_t w) {
     }
 }
 static void vq_push(Engine *e, uint32_t on, uint32_t delay, const SqEvent *v, uint16_t id) {
+    /* Keep the mono line in score order. A short note's early English coda
+       or the next consonant can otherwise overtake a delayed vowel. */
+    for (uint32_t i = 0; i < e->vqn; i++) {
+        int32_t ahead = (int32_t)(e->vq[i].due - e->clk);
+        if (ahead >= (int32_t)delay) delay = (uint32_t)ahead + 1u;
+    }
     EnVq *q = &e->vq[e->vqn++];
     q->due = e->clk + delay; q->on = (uint8_t)on; q->note = v->note; q->mora = v->mora; q->vel = v->vel; q->flags = (uint8_t)(v->aux & (VF_SUSTAIN|SQ_VOCAL_REATTACK)); q->id = id;
 }

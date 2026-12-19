@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Execute the real bank/library page functions and check every text rectangle.
+"""Execute the real DANCE, BANK and LIBRARY page functions and check every text rectangle.
 Pinned Dinghy FONT_S advances 8px/height16; FONT_L advances16px/height32.
 These are host layout checks, not emulator or hardware screenshots.
 """
 import pathlib, subprocess, sys, tempfile
 root=pathlib.Path(sys.argv[1]);cc=sys.argv[2]
+native=(root/'native/dinghy.c').read_text()
+def block(start,end):
+ a=native.index(start)
+ return native[a:native.index(end,a)]
 code=r'''
 #include <stdint.h>
 #include <stdio.h>
@@ -52,7 +56,35 @@ static void txt(int x,int y,const Font*f,const char*s,int c,int al){
 }
 #include "native/bank_ui.inc"
 #include "native/library_ui.inc"
-int main(void){unsigned cases=0;memset(sg.name,'W',8);memset(ub+118,'W',10);memset(sg.dx7[0]+118,'W',10);memset(sg.dx7[1]+118,'W',10);modified=1;st_slot=31;
+#define RGB(r,g,b) 0
+#define BG 0
+#define text_w(f,s) ((int)strlen(s)*(f)->w)
+#define cv_text(x,y,f,s,c) txt(x,y,f,s,c,0)
+#define cv_begin(w,h,c)
+#define cv_blit(x,y)
+#define ui_rim(y,h)
+static unsigned toast_until,toast_err;static const char *toast_s;
+static struct{unsigned act,mora;}en;
+static const char *vstr(unsigned m){(void)m;return "AbCde";}
+static unsigned shown_row(void){return 63;}
+static void num(char *s,unsigned n){sprintf(s,"%u",n);}
+''' + ''.join([
+ block('static const char *const sname[','static const char *const cqn['),
+ block('static const char *const dnn[','static const char *const pnm['),
+ block('static void pg_dance(', '#include "lyrics_ui.inc"'),
+ 'static void ph_line(' + (root/'native/phrase_ui.inc').read_text().split(
+     'static void ph_line(',1)[1].split('static void pg_phrase(',1)[0],
+]) + r'''
+int main(void){unsigned cases=0;
+ char line[64]="old";ph_line(line,"short",28,28);if(*line)return 4;
+ for(unsigned k=0;k<6;k++){cat(line,dnn[k]);cat(line,"! ");}
+ if(strlen(line)>29)return 5;
+ sg.bpm=240;en.act=1;
+ for(playing=0;playing<2;playing++)for(unsigned section=0;section<SEC_N;section++){
+  count=0;sg.nrows=64;sg.row[63].sect=section;pg_dance();cases++;
+  if(playing&&strcmp(box[1].s,"ABCDE"))return 6;
+ }
+ memset(sg.name,'W',8);memset(ub+118,'W',10);memset(sg.dx7[0]+118,'W',10);memset(sg.dx7[1]+118,'W',10);modified=1;st_slot=31;
  for(trk=1;trk<=2;trk++)for(dx_src=0;dx_src<2;dx_src++)for(dx_page=0;dx_page<DB_PAGES;dx_page++)for(dx_op=0;dx_op<6;dx_op++)for(pending=0;pending<2;pending++){
   count=0;pg_bank(0);pg_bank(1);cases++;
  }

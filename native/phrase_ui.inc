@@ -42,7 +42,7 @@ static uint32_t vmora(uint32_t kt){return kt==TR_VOCAL&&page==PG_PHRASE&&!ph_edi
 static void ph_place_here(void){                  /* REC: the phrase into the VOCAL patterns from the cursor row on */
     uint32_t p,used=0,k,npat=0;int r;
     if(!ph_ok||!ph_cur.n){toast("EMPTY PHRASE - EDIT TO WRITE",1);return;}
-    if(crow>=sg.nrows||(p=sg.row[crow].pat[TR_VOCAL])>=NPAT){toast("OPEN A VOCAL PATTERN (LYRICS K3)",1);return;}
+    if(crow>=sg.nrows||(p=sg.row[crow].pat[TR_VOCAL])>=NPAT){toast("OPEN PATTERN WITH LYRICS K3",1);return;}
     /* the phrase may run on into the following patterns, but only into empty ones, and only where rows exist for them */
     while(npat<4u&&p+npat<NPAT&&(npat==0||(sg_pat_empty(&sg,TR_VOCAL,(int)(p+npat))&&crow+npat<sg.nrows)))npat++;
     un_push_rows(&un,&sg);for(k=0;k<npat;k++)un_push_pat(&un,&sg,TR_VOCAL,(int)(p+k));u_kind=0;   /* exact snapshots, not merged with earlier edits */
@@ -51,10 +51,10 @@ static void ph_place_here(void){                  /* REC: the phrase into the VO
     ulk();
     if(r){                                        /* ph_place left the song as it was: drop the snapshots taken for it */
         lk();for(k=0;k<=npat;k++)un_pop(&un,&sg);ulk();
-        toast(sg.nsyl>=SG_NSYL?"SONG SYLLABLE TABLE FULL":"PHRASE DOES NOT FIT THESE PATTERNS",1);return;
+        toast(sg.nsyl>=SG_NSYL?"SONG SYLLABLE TABLE FULL":"PHRASE DOES NOT FIT",1);return;
     }
     for(k=used;k<npat;k++){lk();un_pop(&un,&sg);ulk();}   /* drop the snapshots of patterns it did not need (pushed last, so popped first; they are unchanged) */
-    modified=1;mk(0x1Fu);toast(used>1u?"PLACED OVER ROWS - GLO UNDOES PART BY PART":"PLACED - GLO UNDOES",0);
+    modified=1;mk(0x1Fu);toast(used>1u?"PLACED - GLO UNDO EACH PART":"PLACED - GLO UNDOES",0);
 }
 /* ---- the typing editor */
 static void ph_edit_begin(void){
@@ -102,7 +102,7 @@ static void ph_edit_done(void){
     ph_editing=0;ph_load(ph_idx);toast("PHRASE STORED",0);
 }
 /* ---- drawing */
-static void ph_line(char *out,const char *s,uint32_t from,uint32_t n){uint32_t k;for(k=0;k<n&&s[from+k];k++)out[k]=s[from+k];out[k]=0;}
+static void ph_line(char *out,const char *s,uint32_t from,uint32_t n){uint32_t k;for(k=0;k<from;k++)if(!s[k]){out[0]=0;return;}for(k=0;k<n&&s[from+k];k++)out[k]=s[from+k];out[k]=0;}
 static void pg_phrase(uint32_t band){
     char text[40];
     if(!band){
@@ -111,7 +111,7 @@ static void pg_phrase(uint32_t band){
         else cat(text,"EMPTY");
         head(ph_editing?"TYPE":"PHRASE",text,C_TEL);return;
     }
-    if(ph_editing){                               /* the text in 4 lines of 28, the cursor shown as | */
+    if(ph_editing){                               /* the text in 6 lines of 28, the cursor shown as | */
         static char shown[PH_TEXT+2u];uint32_t k,j=0;
         for(k=0;ph_etext[k]||k==ph_ecur;k++){if(k==ph_ecur)shown[j++]='|';if(!ph_etext[k])break;shown[j++]=ph_etext[k];}
         shown[j]=0;

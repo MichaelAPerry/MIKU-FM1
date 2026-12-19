@@ -316,7 +316,7 @@ static const char *const tname[NTRK]={"VOCAL","CHORDS","BASS","DRUMS"};
 static const char *const sname[SEC_N]={"","INTRO","VERSE","CHORUS","BRIDGE","OUTRO"};
 static const char *const cqn[10]={"MAJ","MIN","7","MAJ7","MIN7","SUS4","SUS2","DIM","AUG","ADD9"};
 static const char *const cmn[8]={"BLOCK","ARP UP","ARP DN","ARP UD","STRUM","UP 32","DN 32","UD 32"};
-static const char *const dnn[6]={"KICK","SNARE","CLAP","CHAT","OHAT","PERC"};
+static const char *const dnn[6]={"KIK","SNR","CLP","CH","OH","PRC"};
 static const char *const pnm[NTRK][8]={{"VOICE"},{"BELLS","E.PIANO","CHIP ARP","PAD","ORGAN","PLUCK","MARIMBA","CLAV"},{"FM BASS","SUB","CHIP SQ","ACID","SUB DROP","HARD ACID"},{"808","CHIP","PUNCH","DIGITAL"}};
 static const uint8_t kbase[NTRK]={53,41,29,0};     /* key 0 (F3) plays this note (before OCT) */
 static const uint8_t npst[NTRK]={1,CH_NPRESET,BS_NPRESET,DR_NPRESET};
@@ -455,8 +455,9 @@ static void scene_load(uint32_t slot){
     stage_init();face_cur=SF_NEUTRAL;dance_cur=99;
 }
 static void pf_apply(void){uint32_t i;for(i=0;i<NTRK;i++)en.pan[i]=pf.pan[i];}
+static void refresh_editors(void);
 static void after_load(void){
-    crow=cstep=top=0;un_init(&un);u_kind=0;modified=0;take=0;dx_bak_ok=0;
+    crow=cstep=top=0;refresh_editors();un_init(&un);u_kind=0;modified=0;take=0;dx_bak_ok=0;
     en_post(&en,EN_PANIC,0,0,0);
     mk(0x3Fu);full=1;
 }
@@ -913,7 +914,7 @@ static void cell(int32_t x,int32_t y,int32_t w,int32_t h,const char *s,uint16_t 
 static void head(const char *name,const char *l2,uint16_t c2){
     char s[12];
     uint32_t t=fm1_ms;
-    if(toast_s && (int32_t)(t-toast_until)<0)txt(4,0,&FONT_L,toast_s,toast_err?RGB(255,110,110):RGB(249,207,94),0);
+    if(toast_s && (int32_t)(t-toast_until)<0)txt(120,6,&FONT_S,toast_s,toast_err?RGB(255,110,110):RGB(249,207,94),1);
     else{
         ui_badge();txt(30,0,&FONT_L,name,C_WHITE,0);
         s[0]=0;cat(s,page==PG_MIXER?"REC BANK":tname[trk]);txt(236,8,&FONT_S,s,tcol[trk],2);
@@ -1080,8 +1081,9 @@ static void dial(void){
         if(ang<45||ang>83)continue;
         m=wr(mm,MORA_N);ms=mora_str((uint32_t)m);if(!*ms)ms=".";
         for(i=0;i<3u;i++){int32_t r=144+(int32_t)i*3;cv_rect(120+((r*icos(ang))>>15),170-((r*isin(ang))>>15),2,2,k?C_DIMR:C_PNK);}   /* tick */
-        x=120+((166*icos(ang))>>15);y=170-((166*isin(ang))>>15);
+        x=120+((166*icos(ang))>>15);y=176-((166*isin(ang))>>15);
         if(!k){
+            if(ed_mora>=SG_SYL0)ms=vstr(ed_mora);
             for(i=0;i<5u&&ms[i];i++)up[i]=(char)(ms[i]>='a'&&ms[i]<='z'?ms[i]-32:ms[i]);
             up[i]=0;w=text_w(&FONT_S,up);
             cv_rect(x-w/2-5,y-10,w+10,19,C_PNK);cv_text(x-w/2,y-9,&FONT_S,up,RGB(12,20,40));
@@ -1182,8 +1184,8 @@ static void pg_stage(void){
         dial();
         if(toast_s && (int32_t)(fm1_ms-toast_until)<0)txt(120,38,&FONT_S,toast_s,toast_err?RGB(255,110,110):RGB(249,207,94),1);
         else{
-            s[0]=0;cat(s,lgname[sg.vx.lang%VL_N]);cat(s," ");cat(s,chname[sg.vx.chr%VC_N]);
-            txt(120,38,&FONT_S,s,C_TEL,1);
+            s[0]=0;cat(s,sg.vx.lang==VL_JP?"JP":lgname[sg.vx.lang%VL_N]);cat(s," ");cat(s,chname[sg.vx.chr%VC_N]);
+            txt(68,38,&FONT_S,s,C_TEL,0);
             cv_text(4,38,&FONT_S,bkname[bank],RGB(150,160,190));
             s[0]=0;catn(s,sg.bpm);cat(s," ");catn(s,cpu_pct);cat(s,"%");
             cv_text(236-text_w(&FONT_S,s),38,&FONT_S,s,RGB(249,207,94));
@@ -1266,13 +1268,13 @@ static void pg_gen(uint32_t b){
     if(b>0u)ui_panel(2,(int32_t)b*48,236,47,b==1u);
     if(b==1u){
         txt(4,52,&FONT_S,"STYLE  K1",RGB(100,110,140),0);
-        txt(4,66,&FONT_L,native_gen_style(),UI_BLUE,0);
+        txt(4,71,&FONT_S,native_gen_style(),UI_BLUE,0);
         txt(236,52,&FONT_S,"KEY K2  K3",RGB(100,110,140),2);
         s[0]=0;cat(s,kn12[gcf.key%12u]);cat(s,gcf.scale?" MIN":" MAJ");
-        txt(236,66,&FONT_L,s,RGB(249,207,94),2);
+        txt(236,71,&FONT_S,s,RGB(249,207,94),2);
     }else if(b==2u){
         txt(4,100,&FONT_S,gen_edit?"EDIT+K2 ENERGY K3 COMPLEX":"SEED K4   EDIT+K2/K3 SHAPE",RGB(100,110,140),0);
-        s[0]=0;if(gen_edit){cat(s,"E");catn(s,gen_energy);cat(s," C");catn(s,gen_complexity);}else catn(s,gcf.seed);txt(4,114,&FONT_L,s,C_WHITE,0);
+        s[0]=0;if(gen_edit){cat(s,"E");catn(s,gen_energy);cat(s," C");catn(s,gen_complexity);}else catn(s,gcf.seed);txt(4,119,&FONT_S,s,C_WHITE,0);
         s[0]=0;cat(s,"BPM ");catn(s,sg.bpm);txt(236,124,&FONT_S,s,RGB(249,207,94),2);
     }else if(b==3u){
         txt(4,146,&FONT_S,"PRESS TRACK AGAIN: LOCK",RGB(100,110,140),0);
@@ -1292,18 +1294,17 @@ static void pg_gen(uint32_t b){
 static void pg_dance(void){
     char s[14]="BPM ",r1[16],up[6];
     const char *ms="";
-    uint32_t i,r=shown_row(),x=playing?(ppos&255u):cstep,vp=r<sg.nrows?sg.row[r].pat[0]:ROW_OFF;
+    uint32_t i,r=shown_row();
     if(en.act&1u)ms=vstr(en.mora);
-    else if(!playing && vp<NPAT && sg.pat[0][vp][x].v[0])ms=vstr(sg.pat[0][vp][x].v[2]);
-    for(i=0;i<5u&&ms[i];i++)up[i]=(char)(ms[i]-32);
+    for(i=0;i<5u&&ms[i];i++)up[i]=(char)(ms[i]>='a'&&ms[i]<='z'?ms[i]-32:ms[i]);
     up[i]=0;
     num(s+4,sg.bpm);
     r1[0]=0;cat(r1,"R");catn(r1,r+1u);cat(r1," ");cat(r1,r<sg.nrows?sname[sg.row[r].sect]:"");
     cv_begin(240,26,BG);ui_panel(1,0,238,26,0);
     if(toast_s && (int32_t)(fm1_ms-toast_until)<0)txt(120,4,&FONT_S,toast_s,toast_err?RGB(255,110,110):RGB(249,207,94),1);
     else{
-        cv_text(4,4,&FONT_S,playing?r1:"EDIT: LOOKS",RGB(150,160,190));
-        cv_text(120-text_w(&FONT_S,playing?up:"ARP SONGS")/2,4,&FONT_S,playing?up:"ARP SONGS",C_WHITE);
+        cv_text(4,4,&FONT_S,playing?r1:"EDIT LOOK",RGB(150,160,190));
+        cv_text(playing?102:88,4,&FONT_S,playing?up:"ARP SONGS",C_WHITE);
         cv_text(236-text_w(&FONT_S,s),4,&FONT_S,s,RGB(249,207,94));
     }
     ui_rim(0,26);cv_blit(0,214);
@@ -1313,6 +1314,15 @@ static void pg_dance(void){
 #include "visuals_ui.inc"
 #include "library_ui.inc"
 #include "bank_ui.inc"
+/* English references belong to a particular song. Keep portable Japanese clips. */
+static void refresh_editors(void){
+    uint32_t i;
+    if(ed_mora>=SG_SYL0)ed_mora=0;
+    if(clip_t==TR_VOCAL)for(i=0;i<clip_n;i++)if(clip[i].v[SV_MORA]>=SG_SYL0)clip_n=0;
+    for(i=0;i<lyric_clip_count;i++)if(lyric_clip[i].mora>=SG_SYL0)lyric_clip_count=0;
+    if(page==PG_LYRICS)lyric_load();
+    if(page==PG_BANK){bank_naming=0;bank_sync();}
+}
 
 static void redraw(void){
     uint32_t b;
@@ -1337,7 +1347,7 @@ static void redraw(void){
         dirty&=~(1u<<b);
         band_begin(b);
         if(page==PG_SONG)pg_song(b);else if(page==PG_PATTERN)pg_pattern(b);else if(page==PG_GEN)pg_gen(b);else if(page==PG_LYRICS)pg_lyrics(b);else if(page==PG_PHRASE)pg_phrase(b);else if(page==PG_VISUALS)pg_visuals(b);else if(page==PG_LIBRARY)pg_library(b);else if(page==PG_BANK)pg_bank(b);else pg_mixer(b);
-        if(!b&&(page==PG_LIBRARY||page==PG_LYRICS||page==PG_PHRASE||page==PG_VISUALS||page==PG_BANK)&&toast_s&&(int32_t)(fm1_ms-toast_until)<0){cv_rect(0,0,240,24,BG);txt(120,4,&FONT_S,toast_s,toast_err?RGB(255,110,110):RGB(249,207,94),1);}
+        if(!b&&(page==PG_LIBRARY||page==PG_VISUALS||page==PG_BANK)&&toast_s&&(int32_t)(fm1_ms-toast_until)<0){cv_rect(0,0,240,24,BG);txt(120,4,&FONT_S,toast_s,toast_err?RGB(255,110,110):RGB(249,207,94),1);}
         ui_rim(0,240);band_end(b);
         return;                                            /* one band per pass: the main loop polls between */
     }

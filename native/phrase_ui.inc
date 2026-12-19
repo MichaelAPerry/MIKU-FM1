@@ -119,8 +119,10 @@ static void pg_phrase(uint32_t band){
     char text[40];
     if(!band){
         text[0]=0;if(ph_idx+1u<10u)cat(text,"0");catn(text,ph_idx+1u);cat(text," ");
-        if(ph_ok){char nm[13];uint32_t k;for(k=0;k<12u;k++)nm[k]=ph_cur.name[k];nm[12]=0;cat(text,nm);cat(text,ph_cur.lang==PH_JP?" JP":" EN");}
+        if(ph_editing)cat(text,ph_elang==PH_JP?"JP":"EN");
+        else if(ph_ok){char nm[13];uint32_t k;for(k=0;k<12u;k++)nm[k]=ph_cur.name[k];nm[12]=0;cat(text,nm);cat(text,ph_cur.lang==PH_JP?" JP":" EN");}
         else cat(text,"EMPTY");
+        if(!ph_editing&&sg.nrows){cat(text," R");catn(text,crow+1u);}
         head(ph_editing?"TYPE":"PHRASE",text,C_TEL);return;
     }
     if(ph_editing){                               /* the text in 6 lines of 28, the cursor shown as | */
@@ -130,7 +132,7 @@ static void pg_phrase(uint32_t band){
         if(band<=3u){ph_line(text,shown,(band-1u)*2u*28u,28u);txt(4,52+(int32_t)(band-1u)*48,&FONT_S,text,C_WHITE,0);
             ph_line(text,shown,((band-1u)*2u+1u)*28u,28u);txt(4,76+(int32_t)(band-1u)*48,&FONT_S,text,C_WHITE,0);}
         else{txt(4,200,&FONT_S,ph_elang==PH_JP?"KEYS a-z  ALG MARKS  K1 JP":"KEYS A-Z  ALG 0-9 ,.?  K1 EN",C_TEL,0);
-             txt(4,220,&FONT_S,"REC DEL  EDIT SAVE  GLO EXIT",RGB(170,180,200),0);}
+             txt(4,220,&FONT_S,playing?"REC DEL  STOP>EDIT  GLO EXIT":"REC DEL  EDIT SAVE  GLO EXIT",RGB(170,180,200),0);}
         return;
     }
     if(!ph_ok||!ph_cur.n){

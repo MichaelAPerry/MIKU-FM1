@@ -39,12 +39,19 @@ static int settings_save(const void *p,unsigned n){if(settings_fail)return -1;as
 static int slot_save(unsigned s,const void *p,unsigned n){assert(s<10&&(n==SONG_ENC_SIZE||n==SONG_ENC_MAX||n==SONG_ENC_V6(1)));memcpy(flash[s],p,n);valid[s]=n;return 0;}
 static uint32_t sload(uint32_t s){assert(s<10);if(!valid[s])return 0;memcpy(enc,flash[s],valid[s]);return valid[s];}
 static void do_new(void){sg_init(&sg);modified=0;}static void do_demo(void){song_demo(&sg);modified=0;}
+static const char *toast_s;
+static unsigned dirty;
+static void mk(unsigned bits){dirty|=bits;}
+SLOT_PROMPT
 SLOT_NAME
 SILENCE
 DO_SAVE
 DO_LOAD
 GUARDED
 int main(void){
+ pend=4;toast_s=slot_overwrite;cancel_slot_prompt();assert(!pend&&!toast_s&&dirty==0x21u);
+ pend=1;toast_s=slot_unsaved;cancel_slot_prompt();assert(!pend&&!toast_s);
+ pend=7;toast_s="DX7";cancel_slot_prompt();assert(pend==7&&toast_s);
  char name[9];sp_defaults(&pf);perf_init(&performance);
  for(unsigned i=0;i<10;i++){assert(slot_name(i,name)==(i<4));if(i<4){do_load(i);assert(pf.slot==i&&song_encode(&sg,enc,sizeof enc)==SONG_ENC_SIZE);}}
  for(unsigned i=0;i<10;i++){
@@ -85,6 +92,7 @@ int main(void){
  puts("native library: 10 save/load round trips, factory fallback, non-destructive restore, unsaved guards, visual preference persistence");return 0;
 }
 '''
+source=source.replace('SLOT_PROMPT',text[text.index('static const char slot_unsaved'):text.index('/* ---- external MIDI in')])
 for key,name in [('SLOT_NAME','slot_name'),('SILENCE','silence'),('DO_SAVE','do_save'),('DO_LOAD','do_load'),('GUARDED','guarded')]:source=source.replace(key,function(name))
 with tempfile.TemporaryDirectory() as tmp:
  p=Path(tmp);(p/'library.c').write_text(source)

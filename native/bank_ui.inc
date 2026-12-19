@@ -32,7 +32,7 @@ static void pg_bank(uint32_t band){
         txt(8,152,&FONT_S,"REC SAVE / GLO CANCEL",C_TEL,0);return;
     }
     if(!band){ui_badge();txt(30,0,&FONT_L,"DX7 BANK",C_WHITE,0);
-        txt(236,8,&FONT_S,trk==TR_CHORDS?"CHORD":"BASS",C_TEL,2);
+        txt(236,8,&FONT_S,trk==TR_CHORDS?"CHORDS":"BASS",C_TEL,2);
         txt(8,32,&FONT_S,dx_page?dx_pages[dx_page]:"SEL PICK  ARP FACT/USER",C_TEL,0);if(modified)cv_rect(228,38,5,5,C_PNK);return;}
     ui_panel(8,52,224,86,1);
     s[0]=0;cat(s,dx_page?"ALGO ":dx_src?"USER ":"FACTORY ");catn(s,dx_page?(uint32_t)p[110]+1u:dx_src?ub_cursor+1u:dx_cursor+1u);
@@ -43,8 +43,8 @@ static void pg_bank(uint32_t band){
         txt(16,117,&FONT_S,"REC LOAD / KEYS TRY LOADED",C_PNK,0);
         s[0]=0;cat(s,"LOADED: ");if(db_active(&sg,trk)){char n[11];dx_title(n,sg.dx7[trk-1u]);cat(s,n);}else cat(s,pnm[trk][en_pre(trk,sg.trk[trk].preset)]);
         txt(8,146,&FONT_S,s,C_TEL,0);txt(8,164,&FONT_S,"PATCH OPERATOR LEVELS",LOOK_MUTED,0);
-        for(i=0;i<6;i++){uint32_t h=(uint32_t)p[i*17+14]*26u/99u;cv_rect(12+(int32_t)i*38,202-(int32_t)h,26,(int32_t)h,i==5?C_PNK:C_TEL);s[0]=0;catn(s,6u-i);txt(25+(int32_t)i*38,204,&FONT_S,s,C_WHITE,1);}
-        txt(120,224,&FONT_S,dx_src?"PRESETS EDIT / GLO SEND":"PRESETS EDIT PARAMETERS",LOOK_MUTED,1);return;
+        for(i=0;i<6;i++){uint32_t h=(uint32_t)p[i*17+14]*22u/99u;cv_rect(12+(int32_t)i*38,202-(int32_t)h,26,(int32_t)h,i==5?C_PNK:C_TEL);s[0]=0;catn(s,6u-i);txt(25+(int32_t)i*38,204,&FONT_S,s,C_WHITE,1);}
+        txt(120,224,&FONT_S,!db_active(&sg,trk)?"REC LOAD TO EDIT":dx_src?"PRESETS EDIT / GLO SEND":"PRESETS EDIT PARAMETERS",LOOK_MUTED,1);return;
     }
     if(dx_page==2u)txt(16,117,&FONT_S,(p[(5u-dx_op)*17u+15u]&1u)?"ARP MODE: FIXED":"ARP MODE: RATIO",C_PNK,0);
     else if(dx_page==6u){s[0]=0;cat(s,"ARP LFO WAVE ");catn(s,(p[116]>>1)&7u);txt(16,117,&FONT_S,s,C_PNK,0);}
@@ -58,5 +58,5 @@ static void pg_bank(uint32_t band){
         txt(x+104,y+3,&FONT_S,s,C_WHITE,2);cv_rect(x+6,y+22,(int32_t)(v*98u/max),2,C_PNK);
     }
     txt(120,204,&FONT_S,"SELECT OP  PRESETS PAGE",LOOK_MUTED,1);if(st_pending(fm1_ms)){s[0]=0;cat(s,"REC STORE USER ");catn(s,(uint32_t)st_slot+1u);cat(s,"  GLO NEXT");txt(120,222,&FONT_S,s,C_PNK,1);}
-    else txt(120,222,&FONT_S,"KEYS TRY / REC BACK / GLO SAVE",C_TEL,1);
+    else txt(120,222,&FONT_S,"KEYS TRY  REC BACK  GLO SAVE",C_TEL,1);
 }

@@ -659,6 +659,11 @@ static void bank_export(void){                             /* BROWSE + GLO: the 
     n=dxs_build_bulk(ub,0,xbuf+1);xbuf[0]=0xF0u;xbuf[n+1u]=0xF7u;
     {int r=ota_wire_send(xbuf,n+2u);toast(r==0?"USER BANK SENT":"SEND FAILED - NO USB MIDI",r!=0);}
 }
+static const char slot_unsaved[]="UNSAVED! AGAIN",slot_overwrite[]="OVERWRITE? REC AGAIN";
+static void cancel_slot_prompt(void){
+    if(pend && pend<=6u)pend=0;
+    if(toast_s==slot_unsaved||toast_s==slot_overwrite){toast_s=0;mk(0x21u);}
+}
 /* ---- external MIDI in (USB and the TRS jack share Dinghy's ring): notes play the current track like the keys do. mi_own[note]
  * remembers which track started a note, so its note-off goes there even after the page or track changed (like kn_track); bit 7
  * marks a note-off the full command ring refused: it is retried every loop. The wheel and the pedal follow the current track:
@@ -707,7 +712,7 @@ static void midi_service(uint32_t kt){
     midi_controls(kt);
 }
 static void guarded(uint32_t act,uint32_t arg){            /* actions that drop the current song need a second press when it is unsaved */
-    if(modified && !(pend==act && pend_arg==arg && (int32_t)(fm1_ms-pend_t)<0)){pend=act;pend_arg=arg;pend_t=fm1_ms+3000u;toast("UNSAVED! AGAIN",1);return;}
+    if(modified && !(pend==act && pend_arg==arg && (int32_t)(fm1_ms-pend_t)<0)){pend=act;pend_arg=arg;pend_t=fm1_ms+3000u;toast(slot_unsaved,1);return;}
     pend=0;
     if(act==1)do_load(arg);else if(act==2)do_new();
     else if(act==5){stop_wait();lk();sf_load(&sg,arg);ulk();pf.slot=(uint8_t)arg;sp_reset_scene(&pf,arg);scene_load(arg);after_load();modified=1;toast("FACTORY RESTORED",0);}
@@ -1072,19 +1077,22 @@ static int32_t icos(int32_t a){return fv_sin[(a+64)&255];}
 static uint32_t hsh(uint32_t i){i*=2654435761u;return i>>24;}
 static void dial(void){
     int32_t a,m,k,cm=(dial_q+128)>>8;
-    for(a=44;a<=84;a++)cv_rect(120+((150*icos(a))>>15),170-((150*isin(a))>>15),2,2,C_DIMR);   /* the rim (its top, clear of the line below) */
+    for(a=46;a<=82;a++)cv_rect(120+((150*icos(a))>>15),170-((150*isin(a))>>15),2,2,C_DIMR);   /* the rim (its top, clear of the line below) */
     for(k=-3;k<=3;k++){
         int32_t mm=cm+k,ang=(64*256-(mm*256-dial_q)*8+128)>>8,x,y,w;
         const char *ms;
-        char up[6];
+        char up[8];
         uint32_t i;
-        if(ang<45||ang>83)continue;
-        m=wr(mm,MORA_N);ms=mora_str((uint32_t)m);if(!*ms)ms=".";
+        /* LYRICS can select seven English letters. Leave room for the highlight
+           and keep the neighbouring Japanese labels outside its edges. */
+        if(ed_mora>=SG_SYL0){mm=(int32_t)ed_mora+k;ang=64-k*12;}
+        if(ang<46||ang>82)continue;
+        m=wr(mm,MORA_N);ms=mora_str((uint32_t)m);if(!*ms)ms="(A)";
         for(i=0;i<3u;i++){int32_t r=144+(int32_t)i*3;cv_rect(120+((r*icos(ang))>>15),170-((r*isin(ang))>>15),2,2,k?C_DIMR:C_PNK);}   /* tick */
         x=120+((166*icos(ang))>>15);y=176-((166*isin(ang))>>15);
         if(!k){
             if(ed_mora>=SG_SYL0)ms=vstr(ed_mora);
-            for(i=0;i<5u&&ms[i];i++)up[i]=(char)(ms[i]>='a'&&ms[i]<='z'?ms[i]-32:ms[i]);
+            for(i=0;i<sizeof up-1u&&ms[i];i++)up[i]=(char)(ms[i]>='a'&&ms[i]<='z'?ms[i]-32:ms[i]);
             up[i]=0;w=text_w(&FONT_S,up);
             cv_rect(x-w/2-5,y-10,w+10,19,C_PNK);cv_text(x-w/2,y-9,&FONT_S,up,RGB(12,20,40));
         }else{w=text_w(&FONT_S,ms);cv_text(x-w/2,y-9,&FONT_S,ms,k==-1||k==1?RGB(190,200,230):k==-2||k==2?RGB(120,132,170):C_DIMR);}
@@ -1292,11 +1300,11 @@ static void pg_gen(uint32_t b){
     }
 }
 static void pg_dance(void){
-    char s[14]="BPM ",r1[16],up[6];
+    char s[14]="BPM ",r1[16],up[8];
     const char *ms="";
     uint32_t i,r=shown_row();
     if(en.act&1u)ms=vstr(en.mora);
-    for(i=0;i<5u&&ms[i];i++)up[i]=(char)(ms[i]>='a'&&ms[i]<='z'?ms[i]-32:ms[i]);
+    for(i=0;i<sizeof up-1u&&ms[i];i++)up[i]=(char)(ms[i]>='a'&&ms[i]<='z'?ms[i]-32:ms[i]);
     up[i]=0;
     num(s+4,sg.bpm);
     r1[0]=0;cat(r1,"R");catn(r1,r+1u);cat(r1," ");cat(r1,r<sg.nrows?sname[sg.row[r].sect]:"");
@@ -1347,7 +1355,7 @@ static void redraw(void){
         dirty&=~(1u<<b);
         band_begin(b);
         if(page==PG_SONG)pg_song(b);else if(page==PG_PATTERN)pg_pattern(b);else if(page==PG_GEN)pg_gen(b);else if(page==PG_LYRICS)pg_lyrics(b);else if(page==PG_PHRASE)pg_phrase(b);else if(page==PG_VISUALS)pg_visuals(b);else if(page==PG_LIBRARY)pg_library(b);else if(page==PG_BANK)pg_bank(b);else pg_mixer(b);
-        if(!b&&(page==PG_LIBRARY||page==PG_VISUALS||page==PG_BANK)&&toast_s&&(int32_t)(fm1_ms-toast_until)<0){cv_rect(0,0,240,24,BG);txt(120,4,&FONT_S,toast_s,toast_err?RGB(255,110,110):RGB(249,207,94),1);}
+        if(!b&&(page==PG_LIBRARY||page==PG_VISUALS||page==PG_BANK)&&toast_s&&(int32_t)(fm1_ms-toast_until)<0){cv_rect(0,0,240,29,BG);txt(120,6,&FONT_S,toast_s,toast_err?RGB(255,110,110):RGB(249,207,94),1);}
         ui_rim(0,240);band_end(b);
         return;                                            /* one band per pass: the main loop polls between */
     }
@@ -1429,9 +1437,10 @@ static void app_main(void){
         sh=(fm1_in.buttons>>BTN_SAVE)&1u;
         if((sh||(b&(1u<<BTN_SAVE))) && !sv_on){sv_on=1;sv_t=now;menu_slot=pf.slot;}   /* (own state: a bounce must not restart it) */
         if(sh){
-            if(!menu && (now-sv_t>=350u || dS || dP || (b&((1u<<BTN_FX)|(1u<<BTN_SEL)|(1u<<BTN_ENV))))){menu=1;menu_draw();}
+            if(!menu && (now-sv_t>=350u || dS || dP || (b&((1u<<BTN_FX)|(1u<<BTN_SEL)|(1u<<BTN_ENV))))){cancel_slot_prompt();menu=1;menu_draw();}
             if(menu){
-                if(dS||dP){menu_slot=(uint32_t)wr((int32_t)menu_slot+dS+dP,(int32_t)NSLOT);menu_draw();}
+                if(toast_s&&(int32_t)(now-toast_until)>=0){toast_s=0;menu_draw();}
+                if(dS||dP){cancel_slot_prompt();menu_slot=(uint32_t)wr((int32_t)menu_slot+dS+dP,(int32_t)NSLOT);menu_draw();}
                 if(b&(1u<<BTN_FX)){guarded(1,menu_slot);menu_draw();}
                 if(b&(1u<<BTN_SEL)){guarded(2,0);menu_draw();}
                 if(b&(1u<<BTN_ENV)){guarded(3,0);menu_draw();}
@@ -1441,12 +1450,12 @@ static void app_main(void){
         }
         if(sv_on){
             sv_on=0;
-            if(!menu)do_save(menu_slot);
+            if(!menu)do_save(menu_slot);else cancel_slot_prompt();
             menu=0;full=1;mk(0x3Fu);
             menu_keys(keys);
             continue;
         }
-        if(b&(1u<<BTN_HOME)){if(page==PG_GEN){take=0;gen_edit=0;}bank_naming=0;page=page+1u<PG_N?page+1u:0;if(page==PG_LYRICS){trk=TR_VOCAL;lyric_load();}if(page==PG_PHRASE){trk=TR_VOCAL;ph_editing=0;ph_load(ph_idx);}if(page==PG_LIBRARY)library_cursor=pf.slot;if(page==PG_BANK){if(trk!=1&&trk!=2)trk=1;bank_sync();}full=1;mk(0x3Fu);bank_leds();}
+        if(b&(1u<<BTN_HOME)){cancel_slot_prompt();if(page==PG_GEN){take=0;gen_edit=0;}bank_naming=0;page=page+1u<PG_N?page+1u:0;if(page==PG_LYRICS){trk=TR_VOCAL;lyric_load();}if(page==PG_PHRASE){trk=TR_VOCAL;ph_editing=0;ph_load(ph_idx);}if(page==PG_LIBRARY)library_cursor=pf.slot;if(page==PG_BANK){if(trk!=1&&trk!=2)trk=1;bank_sync();}full=1;mk(0x3Fu);bank_leds();}
         for(tb=0;tb<4u;tb++){
             uint32_t bit=1u<<(BTN_FX+tb),held=(fm1_in.buttons&bit)!=0;
             if(page<=PG_DANCE){
@@ -1481,7 +1490,7 @@ static void app_main(void){
             if(page==PG_LIBRARY&&library_cursor!=pf.slot){guarded(1,library_cursor);if(pf.slot==library_cursor&&!modified){playing=0;do_play();}}
             else do_play();
         }
-        if(b&(1u<<BTN_SEQ)){if(page==PG_LIBRARY){page=PG_SONG;full=1;mk(0x1fu);}else stop_play();}
+        if(b&(1u<<BTN_SEQ)){if(page==PG_LIBRARY){cancel_slot_prompt();page=PG_SONG;full=1;mk(0x1fu);}else stop_play();}
         if((b&(1u<<BTN_GLO))&&page==PG_PHRASE){if(ph_editing){ph_editing=0;toast("NOT STORED",0);mk(0x1Fu);}else do_undo();b&=~(1u<<BTN_GLO);}
         if(b&(1u<<BTN_GLO)){if(page==PG_SONG||page==PG_PATTERN||page==PG_LYRICS){do_undo();if(page==PG_LYRICS)lyric_load();}else if(page==PG_GEN)gen_drop();else if(page==PG_BANK){if(bank_naming)bank_naming=0;else if(dx_page)st_start();else bank_export();mk(0x1fu);}}
         if(b&(1u<<BTN_ARP)){if(page==PG_BANK&&bank_naming){bank_naming=0;}else if(page==PG_BANK&&!dx_page){if(dx_src)dx_src=0;else if(ub_ok)dx_src=1;else toast("NO USER BANK - SEND DX7 SYSEX",1);mk(0x1fu);}else if(page==PG_BANK){uint32_t r;lk();r=db_toggle(&sg,trk,dx_op,dx_page);ulk();if(r){modified=1;mk(0x1fu);}}if(page==PG_STAGE||page==PG_DANCE){page=PG_LIBRARY;library_cursor=pf.slot;full=1;mk(0x3fu);}anchor=cstep;arp_c=0;if(page==PG_SONG && sg.nrows && sg.nrows<NROW){u_pushrows();lk();sg_row_dup(&sg,(int)crow);ulk();crow++;modified=1;mk(0x1Fu);}
@@ -1500,7 +1509,8 @@ static void app_main(void){
                 else if(sg.trk[trk].preset<SG_DX7_CUSTOM||dx_confirm(0x80u|(trk<<8)|dx_cursor)){dx_factory(trk,dx_cursor);modified=1;toast("DX7 LOADED - KEYS TRY",0);}
             }else dx_page=0;mk(0x1fu);}
             else if(page==PG_LIBRARY){
-                char nm[9];if(library_cursor!=pf.slot&&slot_name(library_cursor,nm)&&!(pend==4u&&pend_arg==library_cursor&&(int32_t)(now-pend_t)<0)){pend=4;pend_arg=library_cursor;pend_t=now+3000u;toast("OVERWRITE? REC AGAIN",1);}
+                char nm[9];if(playing){cancel_slot_prompt();toast("STOP FIRST",1);}
+                else if(library_cursor!=pf.slot&&slot_name(library_cursor,nm)&&!(pend==4u&&pend_arg==library_cursor&&(int32_t)(now-pend_t)<0)){pend=4;pend_arg=library_cursor;pend_t=now+3000u;toast(slot_overwrite,1);}
                 else{pend=0;do_save(library_cursor);}mk(0x1fu);
             }else if(page==PG_VISUALS){performance.effect_epoch=now;toast("EFFECT TRIGGERED",0);}
             else if(page==PG_PATTERN){
@@ -1602,7 +1612,7 @@ static void app_main(void){
             }else{
                 if(dS){ph_load((uint32_t)wr((int32_t)ph_idx+dS,PH_N));}
                 if(dA&&ph_ok&&ph_cur.n){ph_pos=(uint32_t)wr((int32_t)ph_pos+dA,ph_cur.n);mk(0x1Eu);}
-                if(dK[3]&&sg.nrows){crow=(uint32_t)cl((int32_t)crow+dK[3],0,(int32_t)sg.nrows-1);mk(0x10u);toast(crow<sg.nrows?"PLACE FROM THIS ROW":"",0);}
+                if(dK[3]&&sg.nrows){crow=(uint32_t)cl((int32_t)crow+dK[3],0,(int32_t)sg.nrows-1);mk(1u);}
             }
             if(dP){tweak(&sg.bpm,dP,40,240);if(playing)en_post(&en,EN_BPM,sg.bpm,0,0);mk(1u);}
         }else if(page==PG_LYRICS){
@@ -1631,7 +1641,7 @@ static void app_main(void){
                 }
             }
         }else if(page==PG_LIBRARY){
-            if(dS||dP){library_cursor=(uint32_t)wr((int32_t)library_cursor+dS+dP,NSLOT);mk(0x1fu);}
+            if(dS||dP){cancel_slot_prompt();library_cursor=(uint32_t)wr((int32_t)library_cursor+dS+dP,NSLOT);mk(0x1fu);}
         }else if(page==PG_VISUALS){
             if(dS){perf_style(&performance,(uint32_t)wr((int32_t)performance.outfit+dS,WD_OUTFIT_N));stage_init();face_cur=SF_NEUTRAL;dance_cur=99;}
             if(dP)performance.palette=(uint8_t)wr((int32_t)performance.palette+dP,PERF_PALETTE_N);
@@ -1695,10 +1705,11 @@ static void app_main(void){
         /* what the engine tells us */
         if(ppos!=oldpos||playing!=(oldpos>>16&1u)){
             if(page==PG_STAGE||page==PG_DANCE)mk(0x20u);
-            else if(page==PG_LIBRARY)mk(1u);
+            else if(page==PG_LIBRARY||page==PG_VISUALS||page==PG_PHRASE){
+                if(playing!=(oldpos>>16&1u))mk(page==PG_LIBRARY?1u:page==PG_VISUALS?8u:16u);
+            }
             else if(page==PG_SONG)mk(0x1Eu);
-            else if(page==PG_PATTERN && (ppos>>8&255u)==crow)mk(0x0Eu);
-            else if(page==PG_PATTERN)mk(1u);
+            else if(page==PG_PATTERN && ((ppos>>8&255u)==crow||(oldpos>>8&255u)==crow))mk(0x0Eu);
         }
         if(en.act!=last_act){last_act=en.act;if(page==PG_STAGE||page==PG_DANCE)mk(0x20u);}
         if(st_on&&!st_pending(now))mk(0x1fu);

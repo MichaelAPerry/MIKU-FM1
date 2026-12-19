@@ -202,7 +202,7 @@ static uint32_t clip_n,clip_t,anchor,arp_c;
 static int32_t oct;
 static uint32_t library_cursor,dx_cursor,dx_page,dx_op;
 static uint32_t page,trk,crow,cstep,top,playing,ppos,prev_keys,dirty,full,cpu_ms,cpu_pct,last_act,
-    pend,pend_t,pend_arg,menu,menu_slot,sv_t,sv_c,sv_on,toast_until,toast_err,pv_off,u_kind,u_trk,u_pat,u_ms,lk_t0,
+    pend,pend_t,pend_arg,menu,menu_slot,sv_t,sv_on,toast_until,toast_err,pv_off,u_kind,u_trk,u_pat,u_ms,lk_t0,
     face_cur,face_ms,blink_until,next_blink,happy_until;
 static const char *toast_s;
 static uint32_t ed_len[3]={2,8,2},ed_vel=12,ed_mora,ed_q,ed_mode,ed_bf;
@@ -1362,17 +1362,27 @@ static void menu_draw(void){
         txt(120,150,&FONT_S,"FX LOAD   SCL NEW",C_WHITE,1);
         txt(120,174,&FONT_S,"ENV DEMO",C_WHITE,1);
         txt(120,192,&FONT_S,modified?"UNSAVED CHANGES":"",UI_PINK,1);
-        txt(120,218,&FONT_S,"RELEASE SAVE: SAVE HERE",UI_BLUE,1);
+        txt(120,218,&FONT_S,toast_s&&(int32_t)(fm1_ms-toast_until)<0?toast_s:"RELEASE SAVE TO EXIT",UI_BLUE,1);
         ui_rim(0,240);band_end(b);
     }
 }
+static uint32_t key_retry;
 static void keys_release(uint32_t up,uint32_t held){
     uint32_t t,k;
-    for(k=0;k<27u;k++)if((up&(1u<<k))&&kn_track[k]==TR_CHORDS)en_post(&en,EN_OFF,TR_CHORDS,kn[k],0);
+    up|=key_retry;key_retry=0;
+    for(k=0;k<27u;k++)if((up&(1u<<k))&&kn_track[k]==TR_CHORDS&&!en_post(&en,EN_OFF,TR_CHORDS,kn[k],0))key_retry|=1u<<k;
     for(t=TR_VOCAL;t<=TR_BASS;t+=2u){uint32_t released=0,remain=0;
         for(k=0;k<27u;k++)if(kn_track[k]==t){released|=up&(1u<<k);remain|=held&(1u<<k);}
-        if(released&&!remain)en_post(&en,EN_OFF,t,0,0);
+        if(!released||remain)continue;
+        for(k=0;k<128u;k++)if((mi_own[k]&0x87u)==t+1u)break;
+        if(k==128u&&!en_post(&en,EN_OFF,t,0,0))key_retry|=released;
     }
+}
+static void menu_keys(uint32_t keys){
+    /* No attacks in the menu. Keep servicing releases from before SAVE. */
+    for(uint32_t k=0;k<27u;k++)if((keys&~prev_keys&~key_retry)>>k&1u)kn_track[k]=0xffu;
+    keys_release(prev_keys&~keys,keys&~key_retry);
+    prev_keys=keys&~key_retry;
 }
 static void app_main(void){
     uint32_t i;
@@ -1407,23 +1417,23 @@ static void app_main(void){
         keys=fm1_in.notes;down=keys&~prev_keys;
         /* SAVE: tap = save to the slot; held = the slot menu (SELECT: slot, FX load, SCL new, ENV demo) */
         sh=(fm1_in.buttons>>BTN_SAVE)&1u;
-        if((sh||(b&(1u<<BTN_SAVE))) && !sv_on){sv_on=1;sv_t=now;sv_c=0;menu_slot=pf.slot;}   /* (own state: a bounce must not restart it) */
+        if((sh||(b&(1u<<BTN_SAVE))) && !sv_on){sv_on=1;sv_t=now;menu_slot=pf.slot;}   /* (own state: a bounce must not restart it) */
         if(sh){
-            if(!menu && (now-sv_t>=350u || dS || dP || (b&((1u<<BTN_FX)|(1u<<BTN_SEL)|(1u<<BTN_ENV))))){menu=1;sv_c=1;menu_draw();}
+            if(!menu && (now-sv_t>=350u || dS || dP || (b&((1u<<BTN_FX)|(1u<<BTN_SEL)|(1u<<BTN_ENV))))){menu=1;menu_draw();}
             if(menu){
                 if(dS||dP){menu_slot=(uint32_t)wr((int32_t)menu_slot+dS+dP,(int32_t)NSLOT);menu_draw();}
                 if(b&(1u<<BTN_FX)){guarded(1,menu_slot);menu_draw();}
                 if(b&(1u<<BTN_SEL)){guarded(2,0);menu_draw();}
                 if(b&(1u<<BTN_ENV)){guarded(3,0);menu_draw();}
             }
-            prev_keys=keys;
+            menu_keys(keys);
             continue;
         }
         if(sv_on){
             sv_on=0;
-            if(!sv_c)do_save(menu_slot);
+            if(!menu)do_save(menu_slot);
             menu=0;full=1;mk(0x3Fu);
-            prev_keys=keys;
+            menu_keys(keys);
             continue;
         }
         if(b&(1u<<BTN_HOME)){if(page==PG_GEN){take=0;gen_edit=0;}bank_naming=0;page=page+1u<PG_N?page+1u:0;if(page==PG_LYRICS){trk=TR_VOCAL;lyric_load();}if(page==PG_PHRASE){trk=TR_VOCAL;ph_editing=0;ph_load(ph_idx);}if(page==PG_LIBRARY)library_cursor=pf.slot;if(page==PG_BANK){if(trk!=1&&trk!=2)trk=1;bank_sync();}full=1;mk(0x3Fu);bank_leds();}
@@ -1452,7 +1462,7 @@ static void app_main(void){
                 mk(0x1fu);
             }
             else if(page==PG_BANK&&(b&bit)){if(tb==1u||tb==2u){trk=tb;bank_sync();mk(0x1fu);}else toast("DX7: SCL CHORDS ENV BASS",0);}
-            else if(b&bit){lp_on[tb]=0;if(page==PG_GEN && tb==trk)gcf.lock^=(uint8_t)(1u<<tb);trk=tb;mk(0x3Fu);}
+            else if(page!=PG_PHRASE&&(b&bit)){lp_on[tb]=0;if(page==PG_GEN && tb==trk)gcf.lock^=(uint8_t)(1u<<tb);trk=tb;mk(0x3Fu);}
         }
         bank_leds();
         if(b&(1u<<BTN_OCT_UP) && oct<2){oct++;mk(0x21u);}
@@ -1654,6 +1664,8 @@ static void app_main(void){
         }
         /* keys: always sound the current track's instrument; on PATTERN they also write the cursor step */
         kt=page<=PG_DANCE||page==PG_LIBRARY?TR_VOCAL:trk;                    /* the voice's home: keys sing */
+        if(key_retry)keys_release(0,prev_keys&keys);
+        down&=~key_retry;
         if(down){
             uint32_t k;
             for(k=0;k<27u;k++)if(down&(1u<<k)){
@@ -1661,13 +1673,13 @@ static void app_main(void){
                 kn[k]=(uint8_t)n;kn_track[k]=(uint8_t)kt;
                 if(page==PG_PHRASE&&ph_editing){ph_key_type(k);kn_track[k]=0xFFu;continue;}   /* typing: no sound */
                 if(kt==TR_DRUMS){if(k<6u)en_post(&en,EN_ON,kt,k,0);else if(k<12u)en_post(&en,EN_ON,kt,k-6u,0);}
-                else en_post(&en,EN_ON,kt,(uint32_t)n,vmora(kt));
+                else if(!en_post(&en,EN_ON,kt,(uint32_t)n,vmora(kt)))kn_track[k]=0xffu;
                 if(page==PG_PATTERN)kwrite(k,(uint32_t)n);else if(page==PG_LYRICS)lyric_key((uint32_t)n);
             }
             pv_off=0;
         }
         if(prev_keys&~keys)keys_release(prev_keys&~keys,keys);
-        prev_keys=keys;
+        prev_keys=keys&~key_retry;
         midi_service(kt);
         if(pv_off && (int32_t)(now-pv_off)>=0){pv_off=0;if(!keys)en_post(&en,EN_OFF,0,0,0);}
         /* what the engine tells us */

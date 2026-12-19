@@ -16,3 +16,5 @@ Back up your data before installing. For USB rescue, hold **OCT−** while switc
   omits USB video. The image has 49,408 bytes free. The emulator loaded 0.9 songs, looks and a phrase.
 - See [LCD pages](docs/evidence/device-pages-1.0.png), [outfits](docs/evidence/device-scenes/twelve-style-scenes.png)
   and [art conversion](docs/ART_PROMPTS.md). Older measurements refer to their named builds.
+
+Post-release checks passed 72/72 each for host and rebuilt r1-sanitized. The older san cache used the wrong linker flags for live_select. Use the cc-san wrapper.

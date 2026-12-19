@@ -16,16 +16,24 @@ static void ph_load(uint32_t i){
     if(!ph_ok){uint32_t k;ph_cur.n=0;ph_cur.text[0]=0;ph_cur.lang=PH_EN;for(k=0;k<12u;k++)ph_cur.name[k]=' ';}
     mk(0x1Fu);
 }
-static int ph_store(uint32_t i,const Phrase *p){   /* read-modify-write the phrase's sector; only while stopped (an erase mutes ~50 ms) */
+static uint32_t ph_storing,mkx_active;        /* a store / a Miku SysEx message is in hand: platform_poll must not start another */
+static int ph_store_now(uint32_t i,const Phrase *p){   /* read-modify-write the phrase's sector; only while stopped (an erase mutes ~50 ms) */
     uint32_t sec=PHRASES_AT+(i/4u)*0x1000u,took,t=fm1_ms;
     if(playing||i>=PH_N)return -1;
+    en_post(&en,EN_HUSH,0,0,0);
+    while(en.act&&fm1_ms-t<800u)platform_poll();
+    if(en.act)return -6;                          /* never erase under a sounding voice */
     _Static_assert(sizeof enc>=0x1000u,"phrase store borrows the song I/O buffer for one sector");
     if(st_read(sec,enc,0x1000u))return -2;
     if(ph_encode(p,enc+(i%4u)*PH_REC))return -3;
-    en_post(&en,EN_HUSH,0,0,0);
-    while(en.act&&fm1_ms-t<800u)platform_poll();
     if(fl_erase4k(sec,&took))return -4;
     return fl_write(sec,enc,0x1000u)?-5:0;
+}
+static int ph_store(uint32_t i,const Phrase *p){
+    int r;
+    if(ph_storing)return -7;
+    ph_storing=1;r=ph_store_now(i,p);ph_storing=0;
+    return r;
 }
 /* the mora byte the next vocal note sings: the next syllable of the selected phrase (wrapping), else the STAGE syllable */
 static uint32_t ph_next(void){
@@ -103,7 +111,12 @@ static void ph_edit_done(void){
     ph_editing=0;ph_load(ph_idx);toast("PHRASE STORED",0);
 }
 /* ---- drawing */
-static void ph_line(char *out,const char *s,uint32_t from,uint32_t n){uint32_t k;for(k=0;k<n&&s[from+k];k++)out[k]=s[from+k];out[k]=0;}
+static void ph_line(char *out,const char *s,uint32_t from,uint32_t n){   /* n characters from `from`; empty when the text ends before it */
+    uint32_t k;
+    for(k=0;k<from;k++)if(!s[k]){out[0]=0;return;}
+    for(k=0;k<n&&s[from+k];k++)out[k]=s[from+k];
+    out[k]=0;
+}
 static void pg_phrase(uint32_t band){
     char text[40];
     if(!band){
@@ -179,6 +192,10 @@ static void mkx_got_song(void *u,const Song *g){(void)u;(void)g;mkx_song_ok=1;mk
 static MkxHost mkx_host;
 static void mkx_app(const uint8_t *p,uint32_t n){
     int r;
+    /* A store polls USB while the sound fades, and the frame in hand is still marked ready then: without this it would be
+     * handled again from inside itself. A different message arriving meanwhile is dropped, so the sender sees a timeout. */
+    if(mkx_active||ph_storing)return;
+    mkx_active=1;
     if(!mkx_host.scratch){
         mkx_host.phrase_get=mkx_pget;mkx_host.phrase_put=mkx_pput;mkx_host.bank_list=mkx_list;mkx_host.song_end=mkx_got_song;
         mkx_host.version=FELUCCA_ID;mkx_host.scratch=mkx_scratch;mkx_host.song_buffer=mkx_songbuf;mkx_host.song=&mkx_song;
@@ -186,6 +203,7 @@ static void mkx_app(const uint8_t *p,uint32_t n){
     mkx_host.busy=(uint8_t)(playing!=0);
     r=mkx_handle(p,n,&mkx_host,mkx_reply,sizeof mkx_reply);
     if(r>0)ota_wire_send(mkx_reply,(uint32_t)r);
+    mkx_active=0;
 }
 static uint32_t mkx_song_pending(uint32_t now){
     if(mkx_song_ok&&(int32_t)(now-mkx_song_until)>=0)mkx_song_ok=0;

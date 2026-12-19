@@ -114,6 +114,7 @@ int song_decode(Song *g,const uint8_t *b,uint32_t len){
     ver=b[4];
     if(len!=SONG_ENC_MAX && len!=SONG_ENC_SIZE && len!=SONG_ENC_V2 && len!=SONG_ENC_V1 && !(ver==6&&len>SONG_ENC_MAX))return SIO_SIZE;
     if(b[5]!=0||ver<1||ver>6)return SIO_VERSION;
+    if(ver==6&&len<SONG_ENC_V6(0))return SIO_SIZE;                           /* too short to hold the syllable count read below */
     if(ver==6?len!=SONG_ENC_V6(b[SONG_ENC_MAX-4]):len!=(ver==1?SONG_ENC_V1:ver==2?SONG_ENC_V2:ver==5?SONG_ENC_MAX:SONG_ENC_SIZE))return SIO_VERSION;
     if(r32(b+6)!=len)return SIO_LEN;
     if(r32(b+len-4)!=sg_crc32(b,len-4))return SIO_CRC;

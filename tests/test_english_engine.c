@@ -74,6 +74,16 @@ int main(int argc, char **argv) {
     n = song_from("la", 0); { Step s = {{64, 2, 12, 12}}; sg_set_step(&g, TR_VOCAL, 0, 4, &s); }
     init(); en_post(&e, EN_PLAY, 0, 0, 0); render(44100 * 6 / 4, 0, 0);
     CHECK(!e.eng, "Japanese again");
+    /* Stop during the band delay. The early coda must not precede its vowel. */
+    CHECK(song_from("it", 0) == 1, "one short syllable");
+    g.vx.obeat = 100; g.vx.hint = 40;
+    for (int wrap = 0; wrap < 2; wrap++) {
+        init(); if (wrap) e.clk = UINT32_MAX - 512;
+        en_post(&e, EN_PLAY, 0, 0, 0); render(256, 0, 0);
+        CHECK(e.vqn && !e.fv.gated, "waiting for delayed onset");
+        en_post(&e, EN_STOP, 0, 0, 0); render(44100, 0, 0);
+        CHECK(!e.vqn && !e.fv.gated && !e.fv2.gated, "early stop released both voices");
+    }
     /* optional: render a song for listening */
     if (argc > 1) {
         FILE *f = fopen(argv[1], "wb"); uint32_t frames = 44100 * 7;

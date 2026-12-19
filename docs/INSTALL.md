@@ -1,7 +1,7 @@
 # Installing Miku-FM
 
-**1.0 is under review.** Earlier builds ran on an FM-1. The 1.0 install, recovery and upgrade paths still need
-physical testing. Check the displayed version and read the rescue instructions before installing.
+**Miku-FM 1.0 was tested in the emulator. It has not been tested on a physical FM-1.**
+Back up your data before installing. For USB rescue, hold **OCT−** while switching on.
 
 ## Before you start
 

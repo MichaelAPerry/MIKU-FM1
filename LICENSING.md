@@ -44,7 +44,8 @@ The singer's pictures are fan art of **Hatsune Miku**, a character of Crypton Fu
 
 Changing the original sheet alone leaves character art in the outfit sheets, mouth overlay, packed headers,
 companion, evidence and promotional material. Keep the credit with all of these. See [asset notices](assets/NOTICE.md).
-Permission for new AI-assisted pictures is [unresolved](docs/RELEASE_1_REVIEW.md#5-art-plan).
+The 1.0 reference, portraits, dance sheets, banner and icon were made with Google Nano Banana 3.
+[Art sources and conversion](docs/ART_PROMPTS.md) describe the mouth overlays and derived images.
 
 ## Trademarks
 

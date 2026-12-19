@@ -2,7 +2,7 @@
 
 ## English extension (MKS2 v6)
 
-0.9 and the 1.0 candidate use the same layouts. The saved format depends on the song.
+0.9 and 1.0 use the same layouts. The saved format depends on the song.
 English songs include the complete v5 body, even for classic sounds. Before the trailing CRC,
 byte 4760 counts the syllables, followed by 16 bytes each (three onset phonemes, vowel, four
 coda phonemes, eight display bytes). Total length is 4765 + 16 × count, at most 6685 bytes.

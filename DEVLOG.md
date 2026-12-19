@@ -2,6 +2,16 @@
 
 Who did what, with which model. Newest first.
 
+## 2026-12-19 — Miku-FM 1.0 released
+
+Miku-FM 1.0 was tested in the emulator. It has not been tested on a physical FM-1. Back up your data before installing. For USB rescue, hold **OCT−** while switching on.
+
+- Codex integrated the Google Nano Banana 3 art, checked the mouth anchors, rebuilt the companion
+  and recorded new emulator screens and video. All 12 looks keep their 0.9 IDs. SUMMER BEAT still uses slot 9.
+- The two reviews merged in `9fdb7a5`. The final image uses 532,156 bytes with 49,408 free.
+  All four profiles passed. Release and sanitizer suites passed 72/72 each. Tested 0.9 songs, looks and a phrase.
+  [Notes](docs/RELEASE_1_NOTES.md) · [Review](docs/RELEASE_1_REVIEW.md)
+
 ## 2026-12-19 — 1.0 screen review, Codex
 
 - Checked all eleven pages, popups, typing, LIBRARY, SAVE and twelve DANCE outfits stopped and playing
@@ -22,7 +32,7 @@ Who did what, with which model. Newest first.
 - Reviewed codex's change (Japanese lip-sync on the shared overlay; frames 2..7 of every face set = NEUTRAL at pack
   time so the row dedupe stores nothing for them; identity test for every other frame). Native build: 512340 B used,
   69224 B free (was 3596). Host ctest 65/65, emulator smoke ok, Japanese lip-sync checked in fm1-emu
-  (`docs/evidence/mouths/emu_japanese_lipsync.png`). Owner note: the old wavy closed mouth (N) is now the plain MBP line.
+  (`docs/archive/pre-1.0-media/mouths/emu_japanese_lipsync.png`). Owner note: the old wavy closed mouth (N) is now the plain MBP line.
 
 ## 2026-11-19 — Japanese shared mouth overlay, model = codex
 
@@ -36,7 +46,7 @@ Who did what, with which model. Newest first.
   headers, and checks palette bytes, retained dirty rectangles, and packed DANCE arrays.
   The table counts generated face arrays, including row IDs, offsets, payload, face palette,
   and dirty rectangles. The native build is pending owner verification.
-- The [Japanese before/after sheet](docs/evidence/mouths/japanese_before_after.png) shows ORIGINAL,
+- The [Japanese before/after sheet](docs/archive/pre-1.0-media/mouths/japanese_before_after.png) shows ORIGINAL,
   ENCORE, PRISM, and NEON PUNK at 2×, including the closed mouth.
 
 | Face set | Before (B) | After (B) | Saved (B) |
@@ -139,8 +149,8 @@ Who did what, with which model. Newest first.
   Pages assembly and exercised editing, preview and SysEx with mocked browser APIs. The installed headless
   Chromium could not start because its NSS libraries are missing. Physical FM-1 USB and browser playback remain unverified.
 
-## 2026-12-19 — Release 1.0 candidate: review and fixes, models = codex, claude
+## 2026-12-19 — 1.0 initial review and fixes, models = codex, claude
 
 - Codex reviewed the code, fixed what it confirmed, prepared the 1.0 version, guides and art plan. Claude reviewed the
   decoders for damaged input and the USB phrase store, and merged both. Findings: [docs/RELEASE_1_REVIEW.md](docs/RELEASE_1_REVIEW.md).
-- Host CTest 72/72. Native 1.0 candidate 512,008 bytes, 69,556 free. Not tested on a physical FM-1. Not released.
+- Host CTest 72/72. The initial build used 512,008 bytes with 69,556 free before the screen and art changes.

@@ -1,9 +1,9 @@
-# Miku-FM 1.0 guide (candidate)
+# Miku-FM 1.0 guide
 
 Miku-FM is a songwriter for the M-VAVE FM-1 with a singer on its screen. Four tracks (VOCAL, CHORDS, BASS, DRUMS), patterns, an
-arrangement, a mixer, a song generator, lyrics, DX7 voices you can edit and import, and ten song slots. This guide covers the unreleased
-1.0 candidate. Check the version on the website's [guide page](https://michaelaperry.github.io/MIKU-FM1/guide.html);
-every control in one table is in [CONTROLS](CONTROLS.md).
+arrangement, a mixer, a song generator, lyrics, DX7 voices you can edit and import, and ten song slots. Miku-FM 1.0 was tested in the emulator. It has not been tested on a physical FM-1.
+Back up your data before installing. For USB rescue, hold **OCT−** while switching on. See the [web guide](https://michaelaperry.github.io/MIKU-FM1/guide.html).
+Every control in one table is in [CONTROLS](CONTROLS.md).
 
 ## Getting started
 

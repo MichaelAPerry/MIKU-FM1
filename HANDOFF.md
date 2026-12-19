@@ -2,18 +2,15 @@
 
 ## 2026-12-19
 
-0.9 remains published. The 1.0 candidate is local and unqualified on hardware.
-Start with the [review](docs/RELEASE_1_REVIEW.md) and [draft notes](docs/RELEASE_1_NOTES.md).
-[Validation](docs/VALIDATION.md) and [archived handoffs](docs/archive/) record earlier builds.
+[1.0](https://github.com/MichaelAPerry/MIKU-FM1/releases/tag/v1.0) · [Notes](docs/RELEASE_1_NOTES.md) · [Review](docs/RELEASE_1_REVIEW.md) · [Recovery](docs/INSTALL.md)
 
-- Preserve the 0.9 formats, slot order and flash addresses. Compact English on a save copy.
-  Hold SAVE exits without writing. LIBRARY and REC save to a chosen slot.
-- Both reviews merged in `3240b4f`. Screen fixes and site checks followed in `6c8991e` and `d8f1ffa`.
-  Release and sanitizer suites passed 72/72 each. All native profiles passed their resource checks.
-  The standard package without USB video is `build/native/miku-fm-1.0.fwsc` (68,968 flash bytes free).
-  The original `build/dinghy/build/dinghy-1.0.fwsc` predates the screen fixes.
-  Local contact sheets are `build/review/device-pages.png` and `build/review/outfits.png`.
-- No art has been replaced. Wait for a decision on rights, references and spending before phase 2.
-  Preserve SUMMER BEAT at index 8, replace it with a fully covered outfit and exclude the old sheet from references.
-- Check install, rescue, audio, MIDI and persistence on a physical device with backups.
-  Publication and hardware installation require separate authorization.
+Miku-FM 1.0 was tested in the emulator. It has not been tested on a physical FM-1.
+Back up your data before installing. For USB rescue, hold **OCT−** while switching on. The [physical checks](docs/RELEASE_1_REVIEW.md#7-physical-fm-1-checklist) remain open.
+
+- Keep the 0.9 formats, slot order and flash addresses. All twelve new looks keep their IDs.
+  SUMMER BEAT is index 8. Preserve its covered outfit and the PCL credit.
+- Compact English on a save copy. Hold SAVE exits without writing. LIBRARY and REC save to a chosen slot.
+- Release and sanitizer tests passed 72/72 each. All four native profiles passed. The standard release
+  omits USB video. The image has 49,408 bytes free. The emulator loaded 0.9 songs, looks and a phrase.
+- See [LCD pages](docs/evidence/device-pages-1.0.png), [outfits](docs/evidence/device-scenes/twelve-style-scenes.png)
+  and [art conversion](docs/ART_PROMPTS.md). Older measurements refer to their named builds.

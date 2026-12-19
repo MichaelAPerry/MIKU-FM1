@@ -1,6 +1,6 @@
 # Controls
 
-Every control on every page, version 1.0 (unreleased candidate). How to use them is in the [guide](MANUAL.md).
+Every control on every page, version 1.0. How to use them is in the [guide](MANUAL.md).
 
 Miku-FM is a four-track songwriter with a singer. **HOME** cycles the eleven pages: STAGE, DANCE, SONG, PATTERN, MIXER, GEN, LYRICS, PHRASE, LOOK, LIBRARY, BANK (the page name is on
 the screen). One control map holds everywhere; the tables below list what each control does on each page.

@@ -1,7 +1,7 @@
 # Experimental contemporary GEN candidates (2026-11-08)
 
 Current integration status: [NEXTGEN_NATIVE_INTEGRATION.md](NEXTGEN_NATIVE_INTEGRATION.md)
-and [CLAUDE_HANDOFF.md](../CLAUDE_HANDOFF.md) supersede earlier original-only,
+and [current handoff](../HANDOFF.md) supersede earlier original-only,
 host-only, provisional source-grid and memory figures in this milestone document.
 
 The POP/BALLAD/DANCE/CHIP engine remains available as the legacy baseline. `gen_next.c/h` implements a separate,

@@ -1,3 +1,5 @@
+> Historical snapshot. See the [current handoff](../../HANDOFF.md) for 1.0.
+
 # Claude Code handoff — independent review of PR21
 
 ## Assignment and exact scope

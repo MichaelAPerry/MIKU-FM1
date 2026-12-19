@@ -15,7 +15,6 @@
 </div>
 
 <header>
-  <p class="label">DX7 CARTRIDGES · M-VAVE FM-1</p>
   <h1>DX7 bank tool<i>.</i></h1>
   <p class="lead">Open a DX7 cartridge, see what is in it, send it to your FM-1 over USB, or save the FM-1's own user bank. Everything happens in your browser; no file is uploaded.</p>
   <p class="note">Needs Chrome or Edge (Web MIDI with SysEx), the FM-1 connected by USB, and Miku-FM 0.7 or newer on it.</p>
@@ -23,7 +22,6 @@
 </header>
 
 <section class="card" id="open">
-  <p class="label"><b>1</b> / OPEN</p>
   <h2>Open a bank.</h2>
   <p class="note">A DX7 32-voice dump or a single voice (.syx), or a raw packed bank (.bin, 128 bytes a voice). Checksums and every voice are checked the way the FM-1 checks them.</p>
   <div class="drop" id="drop">
@@ -42,7 +40,6 @@
 </section>
 
 <section class="card" id="send">
-  <p class="label"><b>2</b> / SEND</p>
   <h2>Send to your FM-1.</h2>
   <ol class="steps">
     <li>Connect the FM-1 by USB and switch Miku-FM on. Stop any song that is playing.</li>
@@ -62,13 +59,12 @@
 </section>
 
 <section class="card" id="receive">
-  <p class="label"><b>3</b> / RECEIVE</p>
   <h2>Save your FM-1's user bank.</h2>
   <ol class="steps">
     <li>Connect as above and pick the FM-1 as the input.</li>
     <li>On the FM-1 open the <b>BANK</b> page (<kbd>HOME</kbd> until DX7 BANK, or <kbd>REC</kbd> on MIXER) and stay on BROWSE, not an edit page.</li>
     <li>Press <kbd>GLO</kbd>: the FM-1 sends its user bank (it says USER BANK SENT). It appears here in the list.</li>
-    <li>Press <b>Save as .syx</b> in step 1.</li>
+    <li>Press <b>Save as .syx</b> below the voice list.</li>
   </ol>
   <div class="row"><label for="inp">Input</label><select id="inp" disabled></select></div>
   <p class="msg" id="rmsg" role="status">Not listening yet: connect first.</p>
@@ -76,9 +72,8 @@
 </section>
 
 <section class="card" id="dexed">
-  <p class="label">OR / WITHOUT THIS PAGE</p>
   <h2>Send from Dexed directly.</h2>
-  <p>The FM-1 takes a normal DX7 dump on its USB MIDI port from anything that can send one. In <a href="https://asb2m10.github.io/dexed/">Dexed</a>, route its MIDI output to the FM-1's USB MIDI port (in a DAW or a MIDI router), then use the <b>Cart</b> menu's option that sends the whole cartridge to the DX7; the matching <b>Parm</b> option sends the current voice alone (the wording differs a little between versions). The FM-1 answers with the same REC prompt. Use the cartridge from step 1 above to start from the Miku-FM voices.</p>
+  <p>The FM-1 takes a normal DX7 dump on its USB MIDI port from anything that can send one. In <a href="https://asb2m10.github.io/dexed/">Dexed</a>, route its MIDI output to the FM-1's USB MIDI port (in a DAW or a MIDI router), then use the <b>Cart</b> menu's option that sends the whole cartridge to the DX7; the matching <b>Parm</b> option sends the current voice alone (the wording differs a little between versions). The FM-1 answers with the same REC prompt. Use the factory bank above to start from the Miku-FM voices.</p>
   <p class="note">Requires <b>Miku-FM 0.7 or newer over USB</b>. The TRS MIDI jack is not for this: it runs at the classic 31.25 kbaud, so a 4 KB cartridge needs about 1.3 seconds to arrive, and the FM-1 only reads dumps that come in over USB. A MIDI keyboard on either one plays the FM-1's sounds.</p>
   <p class="note">All of this is described in the <a href="guide.html#bank">guide</a>. Not tested against a real FM-1 yet: if a send fails, please <a href="https://github.com/MichaelAPerry/MIKU-FM1/issues">tell us</a> what the FM-1 said.</p>
 </section>
@@ -182,7 +177,9 @@
     midi.outputs.forEach(function (p) { if (p.state === "connected") outs.push(p); }); midi.inputs.forEach(function (p) { if (p.state === "connected") ins.push(p); });
     outId = pick(o, outs, outId); var prev = inId; inId = pick(i, ins, inId);
     listen(prev !== inId);
-    say($("cmsg"), outs.length ? "Connected. " + outs.length + " output(s), " + ins.length + " input(s)." : "Connected, but no MIDI port found. Connect the FM-1 by USB.", outs.length ? "ok" : "warn");
+    say($("cmsg"), outs.length ? "MIDI ports available (" + outs.length + " out, " + ins.length + " in)." :
+      ins.length ? "No MIDI output. Choose an input below to receive a bank." :
+      "No MIDI ports found. Connect the FM-1 by USB.", outs.length ? "ok" : "warn");
     buttons();
   }
   var rxBuf = [];
@@ -205,7 +202,7 @@
     if (!r.ok && !r.errors.length) return;
     if (!r.ok) { sayList($("rmsg"), "Received a DX7 message but it is not usable.", r.errors, "err"); return; }
     load(r, "received on the selected MIDI input");
-    say($("rmsg"), "Received " + (r.kind === "bulk" ? "a 32-voice bank" : "a single voice") + " (" + u8.length + " bytes). It is in the list in step 1: press Save as .syx there.", "ok");
+    say($("rmsg"), "Received " + (r.kind === "bulk" ? "a 32-voice bank" : "a single voice") + " (" + u8.length + " bytes). Press Save as .syx below the voice list.", "ok");
     $("open").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   function send(bytes, what) {
@@ -223,7 +220,7 @@
     if (!navigator.requestMIDIAccess) { say($("cmsg"), "This browser has no Web MIDI: use Chrome or Edge.", "err"); return; }
     say($("cmsg"), "Waiting for the browser's MIDI permission…");
     navigator.requestMIDIAccess({ sysex: true }).then(function (a) {
-      midi = a; a.onstatechange = fillPorts; fillPorts(); $("connect").textContent = "Connected";
+      midi = a; a.onstatechange = fillPorts; fillPorts(); $("connect").textContent = "Refresh MIDI ports";
     }, function () { midi = null; say($("cmsg"), "MIDI access with SysEx was refused. Allow it for this site (the lock icon in the address bar) and try again.", "err"); });
   };
   if (!navigator.requestMIDIAccess) { $("nomidi").hidden = false; $("connect").disabled = true; }

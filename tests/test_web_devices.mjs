@@ -73,6 +73,15 @@ $("connect").onclick();
 await new Promise(setImmediate);
 assert.equal($("out").value,"");
 assert($("sendone").disabled);
+assert.match($("cmsg").textContent,/MIDI ports available/);
+assert.equal($("connect").textContent,"Refresh MIDI ports");
+midi.outputs = new Map();
+midi.onstatechange();
+assert.match($("cmsg").textContent,/No MIDI output/);
+midi.inputs = new Map();
+midi.onstatechange();
+assert.match($("cmsg").textContent,/No MIDI ports found/);
+midi.inputs = midi.outputs = unrelated;
 const editor = source("editor/ui.js");
 vm.runInNewContext(editor.slice(editor.indexOf("  function pickPorts"),editor.indexOf("  function choosePorts"))+"pickPorts();",
   {midi, $, Option, tr:s=>s, choosePorts(){}});

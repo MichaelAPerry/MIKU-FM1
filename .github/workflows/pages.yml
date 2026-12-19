@@ -3,7 +3,6 @@
 # fm1-emu/ = that package emulated (tools/site_emu.sh). After MPFM1's pages.yml. Two ways in:
 #   - a published release, or a manual run with a release tag: the attested release package is downloaded;
 #   - a push to main: the site's pages follow main, and it carries the latest published release's attested package;
-#     only while no release exists is the package built here (a development build, labelled "not attested");
 #   - a manual run without a tag: the package is built here (a development build), for trying main.
 # Either way the package is booted in fm1-emu first (tools/emu_smoke.sh): it must sound and draw.
 # The github-pages environment must allow tags v* (Settings > Environments), or run this by hand from main with a tag.
@@ -46,8 +45,9 @@ jobs:
           mkdir -p build/site/firmware
           if [ -z "$TAG" ] && [ "$EVENT" = push ]; then
             # main: install the latest published release (attested), not a fresh development build
-            TAG=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
-            [ -n "$TAG" ] && echo "push to main: the site carries release $TAG"
+            TAG=$(gh release view --json tagName --jq .tagName)
+            test -n "$TAG"
+            echo "push to main: the site carries release $TAG"
           fi
           if [ -n "$TAG" ]; then
             # a release: its attested package

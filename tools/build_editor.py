@@ -16,7 +16,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "site/editor"
 OUTPUT = ROOT / "site/editor.html"
-SDK = "/home/perry/.local/opt/wasi-sdk-24.0-x86_64-linux"
+SDK = Path.home() / ".local/opt/wasi-sdk-24.0-x86_64-linux"
 CMU_SHA = "81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22"
 FIRMWARE = (
     "app/engine.c", "song/phrase.c", "song/english.c", "song/lyrics.c", "song/mora.c",

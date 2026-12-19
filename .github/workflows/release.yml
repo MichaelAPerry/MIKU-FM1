@@ -70,6 +70,7 @@ jobs:
         fi
         # license texts travel with the binaries (Apache-2.0 section 4(a) for the DX7 renderer)
         cp LICENSE LICENSING.md build/release-assets/
+        cp LICENSES/*.txt build/release-assets/
         cp firmware/audio/dx7/LICENSE build/release-assets/LICENSE-MSFA-Apache-2.0.txt
       test: |
         set -euo pipefail

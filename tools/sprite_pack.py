@@ -8,7 +8,10 @@
 
 Needs Python 3 + Pillow + numpy.  Deterministic: no randomness, stable sorts.
 
-Why the output sizes are what they are
+The current sources use magenta gutters and the same normalization as the
+paired sheets. The legacy loader still handles bordered stage sheets.
+
+Legacy grid recovery
   The art is AI-generated pixel art that was resized, so the "game pixels" are blurred and the pixel grid is
   neither 96x96 per cell nor square.  The grid is recovered from the image's edge spectrum (scan for the
   periodic pitch, then the phase), per cell and per axis:
@@ -277,7 +280,7 @@ def vote_resample_rows(idx, n_out, prio):
 
 # --------------------------------------------------------------------------- faces
 
-def build_faces(dbg=None):
+def legacy_faces(dbg=None):
     img = np.asarray(Image.open(FACES_SRC).convert("RGB"))
     H, W, _ = img.shape
     cw, ch = W // 4, H // 3
@@ -393,7 +396,7 @@ def stage_cells(img):
     return xl, yl
 
 
-def build_stage(dbg=None):
+def legacy_stage(dbg=None):
     img = np.asarray(Image.open(STAGE_SRC).convert("RGB"))
     xl, yl = stage_cells(img)
     assert len(xl) == 5 and len(yl) == 3, (xl, yl)
@@ -547,6 +550,29 @@ def make_header(faces, fpal, fdirty, stage, spal):
     return "\n".join(L) + "\n", total
 
 
+def pack_sheet(path, rows, width, height, dbg):
+    # Import here because the wardrobe loader also supports legacy sheets.
+    import wardrobe_pack as wardrobe
+    with Image.open(path) as image:
+        cells = wardrobe.cells(image, 4, rows, margin=4)
+    frames, palette, info = wardrobe.normalize(cells, width, height, feet=rows == 2)
+    if rows == 3:
+        frames, alignment = wardrobe.compose_portraits(frames, palette)
+        info.update(alignment)
+    if dbg:
+        sheet(frames, palette, 4, 4, NAVY_BG).save(os.path.join(dbg, f"sheet-{rows}.png"))
+    return frames, np.array([from565(c) for c in palette[1:]], np.uint8), info
+
+
+def build_faces(dbg=None):
+    frames, palette, info = pack_sheet(FACES_SRC, 3, FACE_W, FACE_H, dbg)
+    return frames, palette, [dirty_rect(frames[0], f) for f in frames], info
+
+
+def build_stage(dbg=None):
+    return pack_sheet(STAGE_SRC, 2, 61, 71, dbg)
+
+
 def build(dbg=None):
     faces, fpal, fdirty, finfo = build_faces(dbg)
     stage, spal, sinfo = build_stage(dbg)
@@ -633,11 +659,8 @@ def main():
     with open(HEADER, "w") as f:
         f.write(text)
     fi, si = info["finfo"], info["sinfo"]
-    print("faces: cell %s pitch %.3f x %.3f native %s -> %dx%d, shifts %s" % (
-        fi["cell"], fi["pitch"][0], fi["pitch"][1], fi["native"], FACE_W, FACE_H, fi["shifts"]))
-    print("face palette: %d colours; dirty %s" % (len(info["fpal"]), info["fdirty"]))
-    print("stage: pitch %.3f x %.3f native %s crop %s, palette %d colours" % (
-        si["pitch"][0], si["pitch"][1], si["native"], si["crop"], len(info["spal"])))
+    print("faces:", fi)
+    print("stage:", si)
     print("pixel data total: %d bytes; header %d bytes" % (total, len(text)))
     return 0
 

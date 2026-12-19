@@ -4,124 +4,277 @@
     {
       "id": "encore",
       "name": "ENCORE",
-      "status": "prototype",
+      "status": "approved",
       "sheet": "encore/sheet.png",
       "layout": "paired4x5",
-      "margin": 4
+      "margin": 4,
+      "grid": {
+        "x": [
+          0,
+          223,
+          447,
+          671,
+          895
+        ],
+        "y": [
+          0,
+          192,
+          379,
+          564,
+          840,
+          1120
+        ]
+      }
     },
     {
       "id": "off-duty",
       "name": "OFF DUTY",
-      "status": "prototype",
+      "status": "approved",
       "sheet": "off-duty/sheet.png",
       "layout": "paired4x5",
-      "margin": 4
+      "margin": 4,
+      "grid": {
+        "x": [
+          0,
+          223,
+          447,
+          671,
+          895
+        ],
+        "y": [
+          0,
+          230,
+          454,
+          675,
+          896,
+          1120
+        ]
+      }
     },
     {
       "id": "retro-wave",
       "name": "RETRO WAVE",
-      "status": "prototype",
+      "status": "approved",
       "sheet": "retro-wave/sheet.png",
       "layout": "paired4x5",
       "margin": 4,
       "grid": {
         "x": [
           0,
-          274,
-          546,
-          819,
-          1092
+          224,
+          447,
+          671,
+          895
         ],
         "y": [
           0,
-          281,
-          562,
-          842,
-          1112,
-          1389
+          231,
+          455,
+          677,
+          897,
+          1120
         ]
       }
     },
     {
       "id": "prism",
       "name": "PRISM",
-      "status": "prototype",
+      "status": "approved",
       "sheet": "prism/sheet.png",
       "layout": "paired4x5",
-      "margin": 4
+      "margin": 4,
+      "grid": {
+        "x": [
+          0,
+          224,
+          447,
+          670,
+          895
+        ],
+        "y": [
+          0,
+          228,
+          450,
+          673,
+          895,
+          1120
+        ]
+      }
     },
     {
       "id": "neon-punk",
       "name": "NEON PUNK",
-      "status": "prototype",
+      "status": "approved",
       "sheet": "neon-punk/sheet.png",
       "layout": "paired4x5",
-      "margin": 4
+      "margin": 4,
+      "grid": {
+        "x": [
+          0,
+          224,
+          447,
+          672,
+          895
+        ],
+        "y": [
+          0,
+          230,
+          454,
+          675,
+          896,
+          1120
+        ]
+      }
     },
     {
       "id": "city-beat",
       "name": "CITY BEAT",
-      "status": "prototype",
+      "status": "approved",
       "sheet": "city-beat/sheet.png",
       "layout": "paired4x5",
       "margin": 4,
       "grid": {
         "x": [
           0,
-          362,
-          724,
-          1086,
-          1448
+          224,
+          447,
+          671,
+          895
         ],
         "y": [
           0,
-          213,
-          425,
-          637,
-          848,
-          1086
+          231,
+          455,
+          676,
+          898,
+          1120
         ]
       }
     },
     {
       "id": "signal-suit",
       "name": "SIGNAL SUIT",
-      "status": "prototype",
+      "status": "approved",
       "sheet": "signal-suit/sheet.png",
       "layout": "paired4x5",
-      "margin": 4
+      "margin": 4,
+      "grid": {
+        "x": [
+          0,
+          224,
+          448,
+          671,
+          895
+        ],
+        "y": [
+          0,
+          229,
+          453,
+          676,
+          900,
+          1120
+        ]
+      }
     },
     {
       "id": "summer-beat",
       "name": "SUMMER BEAT",
-      "status": "prototype",
+      "status": "approved",
       "sheet": "summer-beat/sheet.png",
       "layout": "paired4x5",
-      "margin": 4
+      "margin": 4,
+      "grid": {
+        "x": [
+          0,
+          223,
+          447,
+          671,
+          895
+        ],
+        "y": [
+          0,
+          230,
+          454,
+          676,
+          897,
+          1120
+        ]
+      }
     },
     {
       "id": "snow-glow",
       "name": "SNOW GLOW",
-      "status": "prototype",
+      "status": "approved",
       "sheet": "snow-glow/sheet.png",
       "layout": "paired4x5",
-      "margin": 4
+      "margin": 4,
+      "grid": {
+        "x": [
+          0,
+          224,
+          447,
+          671,
+          895
+        ],
+        "y": [
+          0,
+          224,
+          448,
+          672,
+          896,
+          1120
+        ]
+      }
     },
     {
       "id": "festival",
       "name": "FESTIVAL",
-      "status": "prototype",
+      "status": "approved",
       "sheet": "festival/sheet.png",
       "layout": "paired4x5",
-      "margin": 4
+      "margin": 4,
+      "grid": {
+        "x": [
+          0,
+          223,
+          447,
+          671,
+          895
+        ],
+        "y": [
+          0,
+          219,
+          418,
+          619,
+          870,
+          1120
+        ]
+      }
     },
     {
       "id": "moon-circuit",
       "name": "MOON CIRCUIT",
-      "status": "prototype",
+      "status": "approved",
       "sheet": "moon-circuit/sheet.png",
       "layout": "paired4x5",
-      "margin": 4
+      "margin": 4,
+      "grid": {
+        "x": [
+          0,
+          224,
+          447,
+          671,
+          895
+        ],
+        "y": [
+          0,
+          227,
+          450,
+          675,
+          897,
+          1120
+        ]
+      }
     }
   ],
   "budget_bytes": 340000

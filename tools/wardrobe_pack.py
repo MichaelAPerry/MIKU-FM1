@@ -10,7 +10,7 @@ import importlib.util
 import json
 import re
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -113,6 +113,15 @@ def normalize(frames, width, height, feet=False):
         opaque[:rgb.shape[0], :rgb.shape[1]] = mask
         rgbs.append(canvas)
         masks.append(opaque)
+    if not feet:
+        # The margins of the generated portrait cells vary, even on a regular
+        # grid. Register the silhouettes before fitting the whole set.
+        for i, mask in enumerate(masks):
+            ys, xs = np.where(mask)
+            dx = (int(xs.min()) + int(xs.max()) + 1 - max_w) // 2
+            dy = (int(ys.min()) + int(ys.max()) + 1 - max_h) // 2
+            rgbs[i] = source.shift_img(rgbs[i], dx, dy, (255, 0, 255))
+            masks[i] = source.shift_img(mask, dx, dy, False)
     if feet:
         # Source sheets draw singing poses at a different scale from idle poses.
         # Equalise upright silhouette height to the median idle height before
@@ -153,8 +162,13 @@ def normalize(frames, width, height, feet=False):
     dx, dy = (width - nw) // 2, height - nh if feet else (height - nh) // 2
     out_rgb, out_mask = [], []
     for rgb, mask in zip(rgbs, masks):
-        r = np.asarray(Image.fromarray(rgb[y0:y1, x0:x1]).resize((nw, nh), Image.Resampling.NEAREST))
-        m = np.asarray(Image.fromarray(mask[y0:y1, x0:x1]).resize((nw, nh), Image.Resampling.NEAREST))
+        # Filter in premultiplied alpha so magenta never contributes to edges.
+        cut = Image.fromarray(rgb[y0:y1, x0:x1])
+        cut.putalpha(Image.fromarray(mask[y0:y1, x0:x1]))
+        resized = cut.resize((nw, nh), Image.Resampling.LANCZOS)
+        reduced = resized.convert('RGB')
+        r = np.asarray(reduced.filter(ImageFilter.UnsharpMask(radius=0.8, percent=55, threshold=14)))
+        m = np.asarray(resized.getchannel('A')) >= 128
         canvas = np.full((height, width, 3), (255, 0, 255), np.uint8)
         opaque = np.zeros((height, width), bool)
         canvas[dy:dy + nh, dx:dx + nw] = r
@@ -242,8 +256,8 @@ def load_entry(entry, base):
     elif layout == 'legacy':
         source.FACES_SRC, source.STAGE_SRC = str(base / entry['faces']), str(base / entry['stage'])
         paths = [Path(source.FACES_SRC), Path(source.STAGE_SRC)]
-        ff, fp, _, _ = source.build_faces()
-        sf, sp, _ = source.build_stage()
+        ff, fp, _, _ = source.legacy_faces()
+        sf, sp, _ = source.legacy_stage()
         # Reconstruct the legacy packer's keyed RGB for common-canvas fitting.
         def rgba(fs, pal):
             return [np.dstack((source.render_idx(f, pal, (255, 0, 255)), (f != 0).astype(np.uint8) * 255)) for f in fs]

@@ -90,6 +90,7 @@ jobs:
           set -euo pipefail
           tools/site_emu.sh build/site "$VERSION" build/fm1-emu-src
           tools/site_front.sh build/site "$VERSION" "$KIND" "$GITHUB_SHA"
+          python3 tests/check_site_emulator.py build/site "$VERSION"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/site

@@ -18,3 +18,10 @@ Back up your data before installing. For USB rescue, hold **OCT−** while switc
   and [art conversion](docs/ART_PROMPTS.md). Older measurements refer to their named builds.
 
 Post-release checks passed 72/72 each for host and rebuilt r1-sanitized. The older san cache used the wrong linker flags for live_select. Use the cc-san wrapper.
+
+Michael reported the 1.0 page still booted 0.9. Reproduced in Chromium with
+0.9 saved under fm1.miku. The emulator pins package bytes by catalog ID.
+Both links and the default catalog entry now use the package SHA-256.
+The upgrade test booted the released 1.0 and kept the 0.9 save accessible
+through Browse saved firmwares. Saves remain separate by firmware hash.
+Host tests passed 72/72. Pages checks the generated links and catalog on every build.

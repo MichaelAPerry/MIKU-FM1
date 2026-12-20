@@ -13,12 +13,19 @@ rustup target add wasm32-unknown-unknown >/dev/null 2>&1 || true
 bash "$EMU/web/build.sh" "$(cd "$SITE" && pwd)/fm1-emu"
 cp "$EMU/LICENSE" "$SITE/fm1-emu/LICENSE"
 python3 - "$SITE/fm1-emu/firmwares.json" "$V" <<'PY'
-import json, sys
-json.dump({"note": "Miku-FM only: the PI32 firmware package, emulated.", "default": "miku",
-           "firmwares": [{"id": "miku", "name": "Miku-FM", "version": sys.argv[2], "author": "Michael Perry",
+import hashlib, json, sys
+from pathlib import Path
+
+# fm1-emu pins package bytes by catalog ID in IndexedDB. Saves are keyed
+# separately by package hash, so old versions remain in Saved versions.
+package = f"../firmware/miku-fm-{sys.argv[2]}.fwsc"
+digest = hashlib.sha256((Path(sys.argv[1]).parent / package).read_bytes()).hexdigest()
+firmware_id = "miku-" + digest
+json.dump({"note": "Miku-FM only: the PI32 firmware package, emulated.", "default": firmware_id,
+           "firmwares": [{"id": firmware_id, "name": "Miku-FM", "version": sys.argv[2], "author": "Michael Perry",
                           "license": "GPL-3.0-only", "repo": "https://github.com/MichaelAPerry/MIKU-FM1",
                           "about": "A singing synth and songwriting workstation: the firmware package itself, emulated.",
-                          "package": f"../firmware/miku-fm-{sys.argv[2]}.fwsc"}]},
+                          "package": package}]},
           open(sys.argv[1], "w"), indent=1)
 PY
 echo "site_emu: $SITE/fm1-emu (fm1-emu $REV, miku-fm-$V.fwsc)"
